@@ -1,0 +1,3791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Livro-Caixa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Playfair+Display:wght@500;600;700&family=Merriweather:wght@400;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D;
+    --ink-2:#1D2C4F;
+    --paper:#FBF7EF;
+    --paper-2:#F3EDDF;
+    --line:#E1D8C4;
+    --gold:#B8912F;
+    --gold-soft:#E9DCB4;
+    --wine:#7A3B3B;
+    --wine-soft:#F1E1DE;
+    --forest:#2F5D50;
+    --forest-soft:#E1EBE6;
+    --text:#221F1A;
+    --text-dim:#6B6459;
+    --cat-spacer-height:22px;
+    --cat-border-width:3px;
+    --cat-border-color:#14213D;
+    --font-heading:'Fraunces',serif;
+    --font-body:'Inter',sans-serif;
+    --table-font-size:12.5px;
+    --row-padding-v:8px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  .font-display{font-family:var(--font-heading);}
+  .font-mono{font-family:'IBM Plex Mono',monospace;}
+
+  ::-webkit-scrollbar{height:10px;width:10px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+
+  header.top{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 20px 0 20px;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .brand .mark{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--gold);
+    display:inline-block;
+  }
+  .brand h1{
+    font-size:26px;
+    font-weight:600;
+    letter-spacing:0.01em;
+    margin:0;
+  }
+  .brand .sub{
+    color:#B9C2D9;
+    font-size:12.5px;
+    margin-top:2px;
+    font-family:var(--font-body);
+  }
+
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    margin-top:20px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.01em;
+    padding:9px 8px 11px 8px;
+    background:var(--ink-2);
+    color:#AEB8D2;
+    border:none;
+    border-radius:10px 10px 0 0;
+    cursor:pointer;
+    white-space:nowrap;
+    position:relative;
+    top:1px;
+    transition:background .15s, color .15s;
+    display:flex;
+    align-items:center;
+    gap:2px;
+  }
+  .tab-btn:hover{color:#fff;}
+  .tab-btn.active{
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .tab-label{ padding:2px 8px; }
+  .tab-move{
+    font-size:14px;
+    font-weight:700;
+    padding:2px 5px;
+    border-radius:5px;
+    opacity:0.55;
+    cursor:pointer;
+  }
+  .tab-move:hover{ opacity:1; background:rgba(255,255,255,0.14); }
+  .tab-btn.active .tab-move:hover{ background:rgba(20,33,61,0.1); }
+  .tab-btn .dot{
+    display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;
+  }
+
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:26px 20px 80px 20px;
+  }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+
+  .area-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .status-section-title-wrap{
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .status-section-title-wrap h2{ margin:0; }
+  .status-collapse-btn{ font-size:11px; }
+  .area-heading h2{
+    font-family:var(--font-heading);
+    font-weight:600;
+    font-size:24px;
+    margin:0;
+  }
+  .save-indicator{
+    font-size:11.5px;
+    color:var(--text-dim);
+    font-family:'IBM Plex Mono',monospace;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    opacity:0;
+    transition:opacity .3s;
+  }
+  .save-indicator.show{opacity:1;}
+  .save-indicator .pulse{
+    width:6px;height:6px;border-radius:50%;background:var(--forest);
+  }
+
+  table.ledger{
+    border-collapse:collapse;
+    width:100%;
+    font-size:var(--table-font-size);
+  }
+  table.ledger th, table.ledger td{
+    border-bottom:1px solid var(--line);
+    padding:var(--row-padding-v) 9px;
+    text-align:right;
+    white-space:nowrap;
+  }
+  table.ledger thead th{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--text-dim);
+    background:var(--paper-2);
+    border-bottom:1px solid var(--line);
+    padding-top:10px;
+    padding-bottom:10px;
+  }
+  table.ledger td.cat, table.ledger th.cat{
+    text-align:left;
+    position:sticky;
+    left:0;
+    background:var(--paper);
+    min-width:190px;
+    z-index:2;
+  }
+  table.ledger thead th.cat{background:var(--paper-2);}
+  table.ledger tr.section-row td{
+    background:var(--paper-2);
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    text-align:left;
+    color:var(--text);
+    position:static;
+  }
+  table.ledger tr.section-row td.receita-tag{color:var(--forest);}
+  table.ledger tr.section-row td.despesa-tag{color:var(--wine);}
+
+  input.name-input,
+  table.ledger input.name-input{
+    border:none;
+    background:transparent;
+    font-family:var(--font-body);
+    font-size:var(--table-font-size);
+    font-weight:500;
+    width:100%;
+    padding:2px 2px;
+    border-radius:4px;
+  }
+  input.name-input:focus,
+  table.ledger input.name-input:focus{
+    outline:2px solid var(--gold-soft);
+    background:#fff;
+  }
+  input.val-input{
+    border:1px solid var(--line);
+    background:transparent;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:var(--table-font-size);
+    width:78px;
+    text-align:right;
+    padding:3px 4px;
+    border-radius:4px;
+    color:var(--text);
+  }
+  table.ledger input.val-input{
+    border:none;
+    background:transparent;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:var(--table-font-size);
+    width:78px;
+    text-align:right;
+    padding:3px 4px;
+    border-radius:4px;
+    color:var(--text);
+  }
+  input.val-input:focus,
+  table.ledger input.val-input:focus{
+    outline:2px solid var(--gold-soft);
+    background:#fff;
+  }
+  table.ledger td.total-cell{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+  }
+  table.ledger td.total-hidden{
+    visibility:hidden;
+  }
+  table.ledger.tabela-sem-total .total-col-th,
+  table.ledger.tabela-sem-total .total-col-cell{
+    display:none;
+  }
+  tr.subtotal-row td{
+    background:var(--paper-2);
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    border-top:1px solid var(--line);
+    border-bottom:2px solid var(--line);
+  }
+  tr.subtotal-row td.cat{
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:11px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  tr.saldo-row td{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+  }
+  tr.saldo-row td.cat{
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:11.5px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    background:var(--ink);
+  }
+  .neg{color:#E7A9A0 !important;}
+  .pos-dark{color:#BEE0D2 !important;}
+
+  .row-del{
+    background:none;border:none;color:var(--text-dim);cursor:pointer;
+    font-size:14px;padding:2px 6px;border-radius:4px;
+  }
+  .row-del:hover{color:var(--wine);background:var(--wine-soft);}
+
+  .row-actions{
+    display:flex;
+    align-items:center;
+    gap:2px;
+  }
+  .row-move{
+    background:none;border:none;color:var(--text-dim);cursor:pointer;
+    font-size:12px;padding:2px 5px;border-radius:4px;
+    line-height:1;
+  }
+  .row-move:hover{color:var(--ink);background:var(--paper-2);}
+
+  .add-row-btn{
+    font-family:var(--font-body);
+    font-size:12px;
+    font-weight:600;
+    color:var(--text-dim);
+    background:none;
+    border:1px dashed var(--line);
+    border-radius:8px;
+    padding:7px 12px;
+    cursor:pointer;
+    margin:10px 0 24px 0;
+  }
+  .add-row-btn:hover{border-color:var(--gold);color:var(--ink);}
+
+  .table-scroll{overflow-x:auto;}
+
+  .legend{
+    font-size:11.5px;
+    color:var(--text-dim);
+    line-height:1.5;
+    padding:14px 4px 4px 4px;
+  }
+  .legend b{color:var(--text);}
+
+  /* Resumo tab */
+  .resumo-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px,1fr));
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .resumo-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px;
+  }
+  .resumo-card .eyebrow{
+    font-size:10.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .resumo-card .eyebrow .sw{width:8px;height:8px;border-radius:2px;}
+  .resumo-card .big{
+    font-family:var(--font-heading);
+    font-size:26px;
+    font-weight:600;
+    margin-top:8px;
+  }
+  .resumo-card .sub-line{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--text-dim);
+    margin-top:10px;
+    display:flex;
+    justify-content:space-between;
+  }
+  .total-banner{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:14px;
+    padding:24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .total-banner .label{
+    font-family:var(--font-heading);
+    font-size:19px;
+  }
+  .total-banner .figs{
+    display:flex;
+    gap:26px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .total-banner .figs div span{display:block;font-size:10px;color:#AEB8D2;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;}
+  .total-banner .figs div b{font-size:17px;}
+
+  .funil-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0;
+    margin-bottom:26px;
+  }
+  .funil-etapa{
+    box-sizing:border-box;
+    text-align:center;
+    padding:18px 16px;
+    border-radius:10px;
+    color:#fff;
+  }
+  .funil-etapa-label{
+    font-family:var(--font-body);
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    opacity:0.85;
+  }
+  .funil-etapa-valor{
+    font-family:var(--font-heading);
+    font-size:22px;
+    font-weight:600;
+    margin-top:4px;
+  }
+  .funil-bruto{ background:var(--ink); }
+  .funil-meio{ background:var(--gold); color:var(--ink); }
+  .funil-meio .funil-etapa-label{ color:var(--ink); opacity:0.7; }
+  .funil-liquido{ background:var(--forest); }
+  .funil-desconto{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--wine);
+    padding:8px 0;
+    text-align:center;
+  }
+
+  @media (max-width:640px){
+    .brand h1{font-size:21px;}
+    main{padding:18px 12px 60px 12px;}
+    .card{border-radius:10px;}
+  }
+
+  .status-banner{
+    margin-top:16px;
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--font-body);
+  }
+  .status-banner.ok{ background:rgba(190,224,210,0.14); color:#BEE0D2; border:1px solid rgba(190,224,210,0.3); }
+
+  .filtro-mes-aviso{
+    background:var(--forest-soft);
+    color:var(--forest);
+    border:1px solid rgba(47,93,80,0.25);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:12.5px;
+    font-family:var(--font-body);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .filtro-mes-aviso .sdot{ width:7px; height:7px; border-radius:50%; background:var(--forest); flex:none; }
+  .status-banner.warn{ background:rgba(231,169,160,0.14); color:#E7A9A0; border:1px solid rgba(231,169,160,0.3); }
+  .status-banner .sdot{width:7px;height:7px;border-radius:50%;flex:none;}
+  .status-banner.ok .sdot{background:#5FBE95;}
+  .status-banner.warn .sdot{background:#D8776A;}
+
+  .header-actions{
+    display:flex;
+    gap:8px;
+    margin-top:14px;
+  }
+  .ha-btn{
+    font-family:var(--font-body);
+    font-size:11.5px;
+    font-weight:600;
+    color:#D8DEEC;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:7px;
+    padding:6px 11px;
+    cursor:pointer;
+  }
+  .ha-btn:hover{background:rgba(255,255,255,0.12);}
+  .ha-btn:disabled{ cursor:not-allowed; }
+  .ha-btn:disabled:hover{ background:rgba(255,255,255,0.06); }
+
+  .mes-filtro-wrap{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-family:var(--font-body);
+    font-size:11.5px;
+    font-weight:600;
+    color:#D8DEEC;
+  }
+  .mes-filtro-select{
+    font-family:var(--font-body);
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--ink);
+    background:#fff;
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:7px;
+    padding:6px 9px;
+    cursor:pointer;
+  }
+  .mcol-oculto{ display:none !important; }
+
+  tr.cat-group-row td{
+    background:var(--paper-2);
+    font-weight:700;
+    border-top:var(--cat-border-width) solid var(--cat-border-color);
+    font-family:'IBM Plex Mono',monospace;
+    padding-top:12px;
+    padding-bottom:12px;
+  }
+  tr.cat-group-row td.cat{
+    position:sticky; left:0; background:var(--paper-2);
+  }
+  tr.category-spacer-row td{
+    background:var(--paper);
+    border:none;
+    padding:0;
+    height:var(--cat-spacer-height);
+  }
+  tr.despesa-row-sep td{
+    border-top:var(--cat-border-width) solid var(--cat-border-color);
+    padding-top:10px;
+  }
+  .resumo-section-sep{
+    border-top:var(--cat-border-width) solid var(--cat-border-color) !important;
+    padding-top:var(--cat-spacer-height);
+    margin-top:var(--cat-spacer-height);
+  }
+  tr.category-spacer-row td.cat{
+    position:sticky; left:0; background:var(--paper);
+  }
+  .cat-name-wrap{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .cat-name-wrap input.name-input{
+    font-weight:700;
+  }
+  .add-item-btn{
+    font-family:var(--font-body);
+    font-size:10.5px;
+    font-weight:600;
+    background:none;
+    border:1px dashed var(--line);
+    border-radius:6px;
+    padding:2px 7px;
+    cursor:pointer;
+    color:var(--text-dim);
+    flex:none;
+    white-space:nowrap;
+  }
+  .add-item-btn:hover{border-color:var(--gold); color:var(--ink);}
+  tr.item-row td.cat{ padding-left:26px; }
+  tr.item-row input.name-input{ font-weight:400; color:var(--text-dim); }
+
+  .parcela-toggle-btn{
+    font-family:var(--font-body);
+    font-size:9.5px;
+    font-weight:600;
+    background:none;
+    border:1px dashed var(--line);
+    border-radius:6px;
+    padding:1px 6px;
+    cursor:pointer;
+    color:var(--text-dim);
+    flex:none;
+    white-space:nowrap;
+  }
+  .parcela-toggle-btn:hover{border-color:var(--gold); color:var(--ink);}
+
+  .mover-categoria-select{
+    font-family:var(--font-body);
+    font-size:9.5px;
+    font-weight:600;
+    border:1px dashed var(--line);
+    border-radius:6px;
+    padding:1px 4px;
+    color:var(--text-dim);
+    background:#fff;
+    max-width:100px;
+    flex:none;
+  }
+  .mover-categoria-select:hover{ border-color:var(--gold); color:var(--ink); }
+  .parcela-badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    margin-top:3px;
+  }
+  tr.parcela-config-row td{
+    background:var(--paper-2);
+    border-bottom:1px solid var(--line);
+    padding:12px 16px;
+    position:static;
+  }
+  .parcela-form{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    align-items:flex-end;
+  }
+  .parcela-form label{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    font-family:var(--font-body);
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .parcela-form select, .parcela-form input{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    padding:5px 8px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    color:var(--text);
+  }
+  .parcela-apply-btn{
+    font-family:var(--font-body);
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:7px;
+    padding:7px 14px;
+    font-weight:600;
+    font-size:11.5px;
+    cursor:pointer;
+  }
+  .parcela-apply-btn:hover{opacity:0.88;}
+
+  .ativo-checkbox{
+    flex:none;
+    width:14px;
+    height:14px;
+    accent-color: var(--forest);
+    cursor:pointer;
+  }
+  tr.row-inactive{ opacity:0.42; }
+  tr.row-inactive input.val-input{ text-decoration: line-through; }
+
+  .pago-badge{
+    display:inline-block;
+    font-family:var(--font-body);
+    font-size:9px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:20px;
+    margin-top:4px;
+    cursor:pointer;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    border:none;
+  }
+  .pago-badge.pago{ background:var(--forest-soft); color:var(--forest); }
+  .pago-badge.nao-pago{ background:var(--wine-soft); color:var(--wine); }
+  .pago-badge:hover{ opacity:0.8; }
+
+  .vencimento-wrap{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    margin-top:4px;
+    margin-left:6px;
+  }
+  .vencimento-label{
+    font-family:var(--font-body);
+    font-size:9px;
+    font-weight:600;
+    color:var(--text-dim);
+    text-transform:uppercase;
+  }
+  .vencimento-input{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    width:52px;
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:2px 4px;
+    color:var(--text);
+    background:#fff;
+  }
+  .vencimento-input:focus{ outline:2px solid var(--gold-soft); }
+
+  .status-item-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .status-item-row:last-child{ border-bottom:none; }
+  .status-item-info{ flex:1; min-width:0; }
+  .status-item-nome{
+    font-family:var(--font-body);
+    font-size:13px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .status-item-area{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--text-dim);
+    margin-top:2px;
+  }
+  .status-item-valor{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    font-weight:600;
+    color:var(--text);
+    flex:none;
+  }
+  .status-item-row .pago-badge{ flex:none; margin-top:0; }
+
+  .personalizar-overlay{
+    position:fixed; inset:0;
+    background:rgba(20,33,61,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .personalizar-panel{
+    background:var(--paper);
+    border-radius:16px;
+    max-width:420px;
+    width:100%;
+    max-height:85vh;
+    overflow-y:auto;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .personalizar-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .personalizar-header h3{
+    font-family:var(--font-heading);
+    font-size:17px;
+    margin:0;
+    font-weight:600;
+  }
+  .personalizar-close{
+    background:none; border:none; font-size:22px; cursor:pointer; color:var(--text-dim); line-height:1;
+  }
+  .personalizar-close:hover{ color:var(--ink); }
+  .personalizar-body{ padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .personalizar-secao{
+    font-family:var(--font-body);
+    font-size:10.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--text-dim);
+    margin-top:6px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+  }
+  .personalizar-secao:first-child{ margin-top:0; padding-top:0; border-top:none; }
+  .personalizar-field.personalizar-field-row{ flex-direction:row; align-items:center; justify-content:space-between; }
+  .personalizar-field-row input[type="color"]{ width:60px; }
+  .personalizar-field select{
+    font-family:var(--font-body);
+    font-size:12.5px;
+    padding:7px 9px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--text);
+  }
+  .personalizar-field{ display:flex; flex-direction:column; gap:8px; font-family:var(--font-body); font-size:12.5px; font-weight:600; color:var(--text-dim); }
+  .personalizar-field span{ display:flex; justify-content:space-between; }
+  .personalizar-field input[type="range"]{ width:100%; accent-color:var(--gold); }
+  .personalizar-field input[type="color"]{ width:100%; height:36px; border:1px solid var(--line); border-radius:8px; padding:2px; cursor:pointer; background:#fff; }
+  .personalizar-preview{
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+  }
+  .preview-block{ background:var(--paper-2); padding:10px 14px; font-weight:700; border-top:var(--cat-border-width) solid var(--cat-border-color); }
+  .preview-block:first-child{ border-top:none; }
+  .preview-spacer{ height:var(--cat-spacer-height); background:var(--paper); }
+  .personalizar-footer{ padding:14px 20px 20px 20px; }
+  .ha-btn-dark{ background:var(--ink); color:#fff; border:none; width:100%; padding:10px; }
+  .ha-btn-dark:hover{ opacity:0.9; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark"></span>
+    <h1>Livro-Caixa</h1>
+  </div>
+  <div class="sub">Controle financeiro — pessoa física &amp; empresas · jul–dez 2026</div>
+  <div id="status-banner"></div>
+  <div class="header-actions">
+    <label class="mes-filtro-wrap">
+      <span>Ver</span>
+      <select id="mes-filtro" class="mes-filtro-select">
+        <option value="todos">Todos os meses</option>
+      </select>
+    </label>
+    <button class="ha-btn" id="btn-export">Exportar backup</button>
+    <button class="ha-btn" id="btn-import">Importar backup</button>
+    <button class="ha-btn" id="btn-personalizar">Personalizar</button>
+    <button class="ha-btn" id="btn-desfazer" title="Nada para desfazer ainda" disabled>↶ Desfazer</button>
+    <input type="file" id="file-import" accept="application/json" style="display:none">
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main id="main"></main>
+
+<div id="personalizar-overlay" class="personalizar-overlay" style="display:none">
+  <div class="personalizar-panel">
+    <div class="personalizar-header">
+      <h3>Personalizar aparência</h3>
+      <button type="button" id="personalizar-fechar" class="personalizar-close">&times;</button>
+    </div>
+    <div class="personalizar-body">
+
+      <div class="personalizar-secao">Cores</div>
+      <label class="personalizar-field personalizar-field-row">
+        <span>Cor de destaque</span>
+        <input type="color" id="cfg-accent" value="#b8912f">
+      </label>
+      <label class="personalizar-field personalizar-field-row">
+        <span>Cor de fundo</span>
+        <input type="color" id="cfg-bg" value="#fbf7ef">
+      </label>
+      <label class="personalizar-field personalizar-field-row">
+        <span>Cor do texto</span>
+        <input type="color" id="cfg-text" value="#221f1a">
+      </label>
+      <label class="personalizar-field personalizar-field-row">
+        <span>Cor da linha entre categorias</span>
+        <input type="color" id="cfg-color" value="#14213d">
+      </label>
+
+      <div class="personalizar-secao">Tamanho e altura</div>
+      <label class="personalizar-field">
+        <span>Tamanho do texto das tabelas <b id="val-fontsize">12.5px</b></span>
+        <input type="range" id="cfg-fontsize" min="10" max="17" step="0.5" value="12.5">
+      </label>
+      <label class="personalizar-field">
+        <span>Altura das linhas <b id="val-rowpad">8px</b></span>
+        <input type="range" id="cfg-rowpad" min="2" max="18" step="1" value="8">
+      </label>
+      <label class="personalizar-field">
+        <span>Espaço entre categorias <b id="val-spacer">22px</b></span>
+        <input type="range" id="cfg-spacer" min="0" max="60" step="2" value="22">
+      </label>
+      <label class="personalizar-field">
+        <span>Espessura da linha <b id="val-border">3px</b></span>
+        <input type="range" id="cfg-border" min="0" max="8" step="1" value="3">
+      </label>
+
+      <div class="personalizar-secao">Fontes</div>
+      <label class="personalizar-field">
+        <span>Fonte dos títulos</span>
+        <select id="cfg-font-heading">
+          <option value="'Fraunces',serif">Fraunces (padrão)</option>
+          <option value="'Playfair Display',serif">Playfair Display</option>
+          <option value="'Merriweather',serif">Merriweather</option>
+          <option value="Georgia,serif">Georgia</option>
+        </select>
+      </label>
+      <label class="personalizar-field">
+        <span>Fonte do texto</span>
+        <select id="cfg-font-body">
+          <option value="'Inter',sans-serif">Inter (padrão)</option>
+          <option value="'Poppins',sans-serif">Poppins</option>
+          <option value="'Roboto',sans-serif">Roboto</option>
+          <option value="system-ui,sans-serif">Fonte do sistema</option>
+        </select>
+      </label>
+
+      <div class="personalizar-preview" id="personalizar-preview">
+        <div class="preview-block">Categoria A</div>
+        <div class="preview-spacer"></div>
+        <div class="preview-block">Categoria B</div>
+      </div>
+    </div>
+    <div class="personalizar-footer">
+      <button type="button" class="ha-btn ha-btn-dark" id="cfg-restaurar">Restaurar padrão</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const MONTHS = ["Jul","Ago","Set","Out","Nov","Dez"];
+
+  const AREA_DEFS = {
+    resumo:   { label:"Resumo",  color:"var(--gold)" },
+    pf:       { label:"Pessoa Física", color:"var(--forest)", storageKey:"livro-caixa:pf" },
+    agencia:  { label:"PJ · Agência", color:"var(--gold)", storageKey:"livro-caixa:agencia" },
+    funilReceitas: { label:"Receitas Quel", color:"var(--forest)" },
+    esposa:   { label:"PJ · Empresa da Esposa", color:"var(--wine)", storageKey:"livro-caixa:esposa" },
+    funilReceitasJhonny: { label:"Receitas Jhonny", color:"var(--gold)" },
+    statusPagamento: { label:"Pago / Não Pago", color:"var(--ink)" }
+  };
+
+  function defaultData(kind){
+    const zero = () => Array(MONTHS.length).fill(0);
+    if(kind === "pf"){
+      return {
+        receitas:[
+          {id:uid(), nome:"Salário", valores:zero()},
+          {id:uid(), nome:"Pró-labore / Retirada", valores:zero()},
+          {id:uid(), nome:"Freelance / Renda Extra", valores:zero()}
+        ],
+        despesas:[
+          {id:uid(), nome:"Carro", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"Cartões", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"EMPRESA", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"Fixas", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"Jhonny", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"NÃO PAGO", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"Outros", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"PAGO", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"Parcelados", items:[{id:uid(), nome:"Geral", valores:zero()}]},
+          {id:uid(), nome:"Quel", items:[{id:uid(), nome:"Geral", valores:zero()}]}
+        ]
+      };
+    }
+    if(kind === "agencia"){
+      return {
+        receitas:[
+          {id:uid(), nome:"Honorários de Clientes/Marcas", valores:zero()},
+          {id:uid(), nome:"Comissão sobre Campanhas", valores:zero()}
+        ],
+        despesas:[
+          {id:uid(), nome:"Folha de Pagamento", valores:zero()},
+          {id:uid(), nome:"Ferramentas / Softwares", valores:zero()},
+          {id:uid(), nome:"Marketing e Divulgação", valores:zero()},
+          {id:uid(), nome:"Impostos", valores:zero()},
+          {id:uid(), nome:"Aluguel / Escritório", valores:zero()}
+        ]
+      };
+    }
+    // esposa
+    return {
+      receitas:[
+        {id:uid(), nome:"Vendas / Serviços Prestados", valores:zero()}
+      ],
+      despesas:[
+        {id:uid(), nome:"Fornecedores", valores:zero()},
+        {id:uid(), nome:"Folha de Pagamento", valores:zero()},
+        {id:uid(), nome:"Impostos", valores:zero()},
+        {id:uid(), nome:"Aluguel", valores:zero()},
+        {id:uid(), nome:"Marketing", valores:zero()}
+      ]
+    };
+  }
+
+  function uid(){
+    return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+  }
+
+  function fmtBRL(n){
+    if(!isFinite(n)) n = 0;
+    return n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function parseInput(str){
+    if(str === undefined || str === null) return 0;
+    let s = String(str).trim();
+    if(s === "") return 0;
+    s = s.replace(/\./g,'').replace(',', '.');
+    const n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
+
+  const state = {
+    active: "resumo",
+    areas: {}, // areaKey -> data
+    loaded: false,
+    syncOk: null, // null = ainda não testado, true = ok, false = falhou
+    mesFiltro: "todos", // "todos" ou índice do mês (0-5)
+    tabOrder: null, // ordem personalizada das abas (carregada do storage)
+    ordemStatus: null, // ordem personalizada das listas Pago/Não pago
+    funilImpostosPorAba: null, // porcentagens de imposto usadas em cada aba de funil de lucro (por pessoa)
+    undoStack: [], // histórico de alterações para desfazer
+    ultimoSnapshotPorArea: {}, // último estado salvo de cada área, usado para montar o histórico
+    secaoOrdem: null, // ordem entre a seção Pago e a Não pago
+    secaoColapso: null // se cada seção está recolhida
+  };
+
+  function claudeStorageAvailable(){
+    return typeof window.storage !== "undefined" && window.storage !== null;
+  }
+
+  const LOCAL_PREFIX = "livro-caixa::";
+
+  async function storageGet(key){
+    if(claudeStorageAvailable()){
+      try{
+        const r = await window.storage.get(key, false);
+        return r ? r.value : null;
+      }catch(e){
+        return null;
+      }
+    }
+    // fora do Claude: usa localStorage do navegador
+    try{
+      return localStorage.getItem(LOCAL_PREFIX + key);
+    }catch(e){
+      return null;
+    }
+  }
+
+  async function storageSet(key, value, retries){
+    if(claudeStorageAvailable()){
+      if(retries === undefined) retries = 2;
+      for(let tentativa = 0; tentativa <= retries; tentativa++){
+        try{
+          await window.storage.set(key, value, false);
+          state.syncOk = true;
+          renderStatusBanner();
+          return true;
+        }catch(e){
+          if(tentativa === retries){
+            console.error("storage set failed após", retries+1, "tentativas:", e);
+            state.syncOk = false;
+            renderStatusBanner();
+            return false;
+          }
+          await new Promise(r => setTimeout(r, 500 * (tentativa+1)));
+        }
+      }
+      return;
+    }
+    // fora do Claude: salva no localStorage do navegador (persiste sozinho neste navegador/aparelho)
+    try{
+      localStorage.setItem(LOCAL_PREFIX + key, value);
+      state.syncOk = true;
+      renderStatusBanner();
+      return true;
+    }catch(e){
+      console.error("localStorage set failed:", e);
+      state.syncOk = false;
+      renderStatusBanner();
+      return false;
+    }
+  }
+
+  function storageAvailable(){
+    // "disponível" aqui inclui tanto o storage do Claude quanto o localStorage do navegador
+    if(claudeStorageAvailable()) return true;
+    try{
+      const testKey = "__livro_caixa_test__";
+      localStorage.setItem(testKey, "1");
+      localStorage.removeItem(testKey);
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  function renderStatusBanner(){
+    const el = document.getElementById("status-banner");
+    if(!el) return;
+    if(!storageAvailable()){
+      el.innerHTML = `<div class="status-banner warn"><span class="sdot"></span>Armazenamento indisponível neste navegador. Use "Exportar backup" para salvar seus dados manualmente.</div>`;
+    } else if(state.syncOk === false){
+      el.innerHTML = `<div class="status-banner warn"><span class="sdot"></span>O salvamento automático falhou agora há pouco. Seus dados continuam aqui na tela — clique em "Exportar backup" por segurança.</div>`;
+    } else if(claudeStorageAvailable()){
+      el.innerHTML = `<div class="status-banner ok"><span class="sdot"></span>Sincronizado com sua conta Claude — abra este mesmo app no iPhone, no Mac ou no Windows (dentro do Claude) para ver os mesmos dados.</div>`;
+    } else {
+      el.innerHTML = `<div class="status-banner ok"><span class="sdot"></span>Salvando automaticamente neste navegador. Como está fora do Claude, os dados ficam só neste aparelho/navegador — use "Exportar backup" e "Importar backup" para levar para outro aparelho.</div>`;
+    }
+  }
+
+  async function exportBackup(){
+    const payload = { exportedAt: new Date().toISOString(), areas: state.areas };
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const nomeArquivo = "livro-caixa-backup.json";
+
+    // no iPhone/Safari, tentar baixar direto costuma só abrir o texto na tela;
+    // usar o menu de compartilhar do sistema resolve isso (Salvar em Arquivos, etc.)
+    if(navigator.canShare){
+      try{
+        const file = new File([jsonStr], nomeArquivo, {type:"application/json"});
+        if(navigator.canShare({files:[file]})){
+          await navigator.share({files:[file], title:"Backup do Livro-Caixa"});
+          return;
+        }
+      }catch(e){
+        // usuário cancelou o compartilhamento, ou não é suportado — cai no método abaixo
+      }
+    }
+
+    const blob = new Blob([jsonStr], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(file){
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try{
+        const payload = JSON.parse(e.target.result);
+        const areas = payload.areas || payload;
+        ["pf","agencia","esposa"].forEach(key=>{
+          if(areas[key] && areas[key].receitas && areas[key].despesas){
+            state.areas[key] = areas[key];
+            saveArea(key);
+          }
+        });
+        renderAll();
+      }catch(err){
+        alert("Não foi possível ler este arquivo de backup. Verifique se é um arquivo exportado pelo próprio Livro-Caixa.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function loadAll(){
+    for(const key of ["pf","agencia","esposa"]){
+      const def = AREA_DEFS[key];
+      const raw = await storageGet(def.storageKey);
+      if(raw){
+        try{ state.areas[key] = JSON.parse(raw); }
+        catch(e){ state.areas[key] = defaultData(key); }
+      } else {
+        state.areas[key] = defaultData(key);
+      }
+    }
+    state.loaded = true;
+    migrarDespesasPf();
+    migrarDespesasPfGrupos();
+    migrarItensCarro();
+    migrarItensFixas();
+    migrarItensJhonny();
+    migrarItensQuel();
+    migrarItensParcelados();
+    migrarReceitasEsposa();
+    migrarDespesasEsposa();
+    migrarPendenciasFiscaisEsposa();
+    migrarPendenciasFiscaisAgencia();
+    migrarPendenciasFiscaisEsposa2();
+    migrarAgruparImpostosAgencia();
+    migrarAgruparImpostosEsposa();
+    migrarUnificarDespesasGeraisEsposa();
+    migrarCriarParceladosEsposa();
+    migrarRepetirJulhoDespesas();
+    migrarNaoPagoEVencimento();
+    migrarCorrigirPagoPorMes();
+    migrarSepararStatusPagamento();
+    migrarRemoverJanJun();
+    // mostra os dados na tela já aqui, antes de tentar salvar — assim a interface
+    // não fica presa em "Carregando..." se o salvamento demorar ou falhar
+    renderAll();
+    // salva cada área uma única vez, depois de todas as migrações aplicadas
+    // (evita disparar vários saves simultâneos, que sobrecarregava o armazenamento)
+    await storageSet(AREA_DEFS.pf.storageKey, JSON.stringify(state.areas.pf));
+    await storageSet(AREA_DEFS.agencia.storageKey, JSON.stringify(state.areas.agencia));
+    await storageSet(AREA_DEFS.esposa.storageKey, JSON.stringify(state.areas.esposa));
+  }
+
+  function sliceParaJulDez(arr){
+    if(!Array.isArray(arr)) return Array(MONTHS.length).fill(0);
+    if(arr.length <= MONTHS.length) return arr; // já está no formato novo (6 meses)
+    return arr.slice(6, 12); // arr antigo era Jan..Dez (12); mantém só Jul..Dez
+  }
+
+  function migrarRemoverJanJun(){
+    ["pf","agencia","esposa"].forEach(key=>{
+      const data = state.areas[key];
+      if(!data) return;
+      if(data._migV5) return; // já rodou essa migração antes, não repete
+      ["receitas","despesas"].forEach(type=>{
+        const rows = data[type];
+        if(isGrouped(rows)){
+          rows.forEach(g=> g.items.forEach(it=> it.valores = sliceParaJulDez(it.valores)));
+        } else {
+          rows.forEach(r=> r.valores = sliceParaJulDez(r.valores));
+        }
+      });
+      data._migV5 = true;
+    });
+  }
+
+  const PF_NOVAS_CATEGORIAS = ["Carro","Cartões","EMPRESA","Fixas","Jhonny","NÃO PAGO","Outros","PAGO","Parcelados","Quel"];
+
+  function isGrouped(rows){
+    return Array.isArray(rows) && rows.length > 0 && rows[0].items !== undefined;
+  }
+
+  function migrarDespesasPf(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV2) return; // já rodou essa migração antes, não repete (preserva edições futuras do usuário)
+    if(isGrouped(pf.despesas)) { pf._migV2 = true; return; } // já está no formato novo
+    const kept = PF_NOVAS_CATEGORIAS.map(nome=>{
+      const chave = nome.trim().toLowerCase();
+      const existente = pf.despesas.find(r => r.nome.trim().toLowerCase() === chave);
+      return existente || {id:uid(), nome:nome, valores:Array(MONTHS.length).fill(0)};
+    });
+    pf.despesas = kept;
+    pf._migV2 = true;
+  }
+
+  function migrarDespesasPfGrupos(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV3) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(pf.despesas)){
+      pf.despesas = pf.despesas.map(cat => ({
+        id: cat.id,
+        nome: cat.nome,
+        items: [{id: uid(), nome:"Geral", valores: cat.valores || Array(MONTHS.length).fill(0)}]
+      }));
+    }
+    pf._migV3 = true;
+  }
+
+  function migrarItensCarro(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV4) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(pf.despesas)) { pf._migV4 = true; return; }
+    let grupoCarro = pf.despesas.find(g => g.nome.trim().toLowerCase() === "carro");
+    if(!grupoCarro){
+      grupoCarro = {id:uid(), nome:"Carro", items:[]};
+      pf.despesas.push(grupoCarro);
+    }
+    // remove item placeholder vazio "Geral" com todos os valores zerados
+    grupoCarro.items = grupoCarro.items.filter(it => !(it.nome.trim().toLowerCase()==="geral" && it.valores.every(v=>!v)));
+
+    const julIdx = MONTHS.indexOf("Jul"); // 6
+    const novosItens = [
+      {nome:"Combustível + TAG", valor:1600.00},
+      {nome:"IPVA + Licenciamento", valor:3973.81},
+      {nome:"Entrada Carro", valor:2320.00},
+      {nome:"Prestação Consórcio", valor:1172.00},
+      {nome:"Seguro", valor:434.33},
+      {nome:"Parcela Carro", valor:1026.19}
+    ];
+    novosItens.forEach(ni=>{
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = ni.valor;
+      grupoCarro.items.push({id:uid(), nome:ni.nome, valores:valores});
+    });
+
+    pf._migV4 = true;
+  }
+
+  function migrarItensFixas(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV6) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(pf.despesas)) { pf._migV6 = true; return; }
+    let grupoFixas = pf.despesas.find(g => g.nome.trim().toLowerCase() === "fixas");
+    if(!grupoFixas){
+      grupoFixas = {id:uid(), nome:"Fixas", items:[]};
+      pf.despesas.push(grupoFixas);
+    }
+    // remove item placeholder vazio "Geral" com todos os valores zerados
+    grupoFixas.items = grupoFixas.items.filter(it => !(it.nome.trim().toLowerCase()==="geral" && it.valores.every(v=>!v)));
+
+    const julIdx = MONTHS.indexOf("Jul");
+    const novosItens = [
+      {nome:"Farmácia", valor:0.00},
+      {nome:"Mercado", valor:4000.00},
+      {nome:"Ração pets + vitamina", valor:800.00},
+      {nome:"Internet Casa", valor:209.90},
+      {nome:"Internet Jhonny Tim", valor:304.99},
+      {nome:"Mibo smart", valor:79.90},
+      {nome:"Aluguel", valor:5746.95},
+      {nome:"Plano de saúde", valor:2576.69},
+      {nome:"Light", valor:774.85},
+      {nome:"Internet Quel", valor:144.32},
+      {nome:"Streaming", valor:428.40}
+    ];
+    novosItens.forEach(ni=>{
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = ni.valor;
+      grupoFixas.items.push({id:uid(), nome:ni.nome, valores:valores});
+    });
+
+    pf._migV6 = true;
+  }
+
+  function migrarItensJhonny(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV7) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(pf.despesas)) { pf._migV7 = true; return; }
+    let grupoJhonny = pf.despesas.find(g => g.nome.trim().toLowerCase() === "jhonny");
+    if(!grupoJhonny){
+      grupoJhonny = {id:uid(), nome:"Jhonny", items:[]};
+      pf.despesas.push(grupoJhonny);
+    }
+    // remove item placeholder vazio "Geral" com todos os valores zerados
+    grupoJhonny.items = grupoJhonny.items.filter(it => !(it.nome.trim().toLowerCase()==="geral" && it.valores.every(v=>!v)));
+
+    const julIdx = MONTHS.indexOf("Jul");
+    const novosItens = [
+      {nome:"Barbeiro", valor:340.00},
+      {nome:"Remédios Jhonny", valor:429.77},
+      {nome:"Academia Jhonny", valor:997.00},
+      {nome:"Monjauro", valor:3200.00}
+    ];
+    novosItens.forEach(ni=>{
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = ni.valor;
+      grupoJhonny.items.push({id:uid(), nome:ni.nome, valores:valores});
+    });
+
+    pf._migV7 = true;
+  }
+
+  function migrarItensQuel(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV8) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(pf.despesas)) { pf._migV8 = true; return; }
+    let grupoQuel = pf.despesas.find(g => g.nome.trim().toLowerCase() === "quel");
+    if(!grupoQuel){
+      grupoQuel = {id:uid(), nome:"Quel", items:[]};
+      pf.despesas.push(grupoQuel);
+    }
+    // remove item placeholder vazio "Geral" com todos os valores zerados
+    grupoQuel.items = grupoQuel.items.filter(it => !(it.nome.trim().toLowerCase()==="geral" && it.valores.every(v=>!v)));
+
+    const julIdx = MONTHS.indexOf("Jul");
+    const novosItens = [
+      {nome:"Remédio Quel", valor:398.94},
+      {nome:"Academia", valor:997.00},
+      {nome:"Wellhub Quel", valor:320.00}
+    ];
+    novosItens.forEach(ni=>{
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = ni.valor;
+      grupoQuel.items.push({id:uid(), nome:ni.nome, valores:valores});
+    });
+
+    pf._migV8 = true;
+  }
+
+  function migrarItensParcelados(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV9) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(pf.despesas)) { pf._migV9 = true; return; }
+    let grupoParcelados = pf.despesas.find(g => g.nome.trim().toLowerCase() === "parcelados");
+    if(!grupoParcelados){
+      grupoParcelados = {id:uid(), nome:"Parcelados", items:[]};
+      pf.despesas.push(grupoParcelados);
+    }
+    // remove item placeholder vazio "Geral" com todos os valores zerados
+    grupoParcelados.items = grupoParcelados.items.filter(it => !(it.nome.trim().toLowerCase()==="geral" && it.valores.every(v=>!v)));
+
+    const julIdx = MONTHS.indexOf("Jul");
+    const novosItens = [
+      {nome:"Regularize MEI antigo Jhonny", valor:270.30},
+      {nome:"Empréstimo pai", valor:500.00},
+      {nome:"Airbnb ushuaia", valor:407.66},
+      {nome:"Ps5", valor:199.90},
+      {nome:"Consórcio", valor:527.85}
+    ];
+    novosItens.forEach(ni=>{
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = ni.valor;
+      grupoParcelados.items.push({id:uid(), nome:ni.nome, valores:valores});
+    });
+
+    pf._migV9 = true;
+  }
+
+  function migrarReceitasEsposa(){
+    const esposa = state.areas.esposa;
+    if(!esposa) return;
+    if(esposa._migV1) return; // já rodou essa migração antes, não repete
+    const julIdx = MONTHS.indexOf("Jul");
+    const novasReceitas = [
+      {nome:"LG", valor:33000.00},
+      {nome:"Ton", valor:50000.00},
+      {nome:"Boticário", valor:13500.00}
+    ];
+    novasReceitas.forEach(nr=>{
+      const jaExiste = esposa.receitas.find(r => r.nome.trim().toLowerCase() === nr.nome.trim().toLowerCase());
+      if(jaExiste) return;
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = nr.valor;
+      esposa.receitas.push({id:uid(), nome:nr.nome, valores:valores});
+    });
+    esposa._migV1 = true;
+  }
+
+  function migrarDespesasEsposa(){
+    const esposa = state.areas.esposa;
+    if(!esposa) return;
+    if(esposa._migV2) return; // já rodou essa migração antes, não repete
+    const julIdx = MONTHS.indexOf("Jul");
+    const novasDespesas = [
+      {nome:"Editora", valor:1180.00},
+      {nome:"Capcut", valor:79.90},
+      {nome:"ISS", valor:0.00},
+      {nome:"Contabilidade", valor:480.00},
+      {nome:"DAS Parcelamento", valor:1263.44},
+      {nome:"INSS", valor:166.98},
+      {nome:"Imposto federal", valor:0.00},
+      {nome:"iCloud", valor:66.90},
+      {nome:"Advogada", valor:3000.00},
+      {nome:"Canva Pro", valor:35.00},
+      {nome:"Workspace", valor:196.00}
+    ];
+    novasDespesas.forEach(nd=>{
+      const jaExiste = esposa.despesas.find(r => r.nome.trim().toLowerCase() === nd.nome.trim().toLowerCase());
+      if(jaExiste) return;
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = nd.valor;
+      esposa.despesas.push({id:uid(), nome:nd.nome, valores:valores});
+    });
+    esposa._migV2 = true;
+  }
+
+  function migrarPendenciasFiscaisEsposa(){
+    const esposa = state.areas.esposa;
+    if(!esposa) return;
+    if(esposa._migV3) return; // já rodou essa migração antes, não repete
+    const julIdx = MONTHS.indexOf("Jul");
+    const novasDespesas = [
+      {nome:"ISS · Jan", valor:8000.00},
+      {nome:"ISS · Fev", valor:5850.00},
+      {nome:"ISS · Mar", valor:0.00},
+      {nome:"ISS · Abr", valor:1550.00},
+      {nome:"ISS · Mai", valor:7750.00},
+      {nome:"ISS · Jun", valor:1650.00},
+      {nome:"IRPJ · Abr", valor:13296.00},
+      {nome:"IRPJ · Mai", valor:648.00},
+      {nome:"IRPJ · Jun", valor:4216.00},
+      {nome:"IRPJ · Jul", valor:1584.00},
+      {nome:"CSLL · Abr", valor:7978.00},
+      {nome:"CSLL · Mai", valor:389.00},
+      {nome:"CSLL · Jun", valor:332.00},
+      {nome:"CSLL · Jul", valor:950.00},
+      {nome:"Parcelamento DAS · Mai", valor:1331.10},
+      {nome:"Lançamento de ofício · Mar", valor:202.00},
+      {nome:"Lançamento de ofício · Abr", valor:252.50},
+      {nome:"DAS mensal · Mai", valor:8573.31},
+      {nome:"INSS (DCTFWeb) · Jan", valor:221.76},
+      {nome:"INSS (DCTFWeb) · Fev", valor:219.60},
+      {nome:"INSS (DCTFWeb) · Mar", valor:214.36},
+      {nome:"INSS (DCTFWeb) · Abr", valor:0.00},
+      {nome:"INSS (DCTFWeb) · Mai", valor:178.31},
+      {nome:"INSS (DCTFWeb) · Jun", valor:178.31}
+    ];
+    novasDespesas.forEach(nd=>{
+      const jaExiste = esposa.despesas.find(r => r.nome.trim().toLowerCase() === nd.nome.trim().toLowerCase());
+      if(jaExiste) return;
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = nd.valor;
+      esposa.despesas.push({id:uid(), nome:nd.nome, valores:valores, ativo:true});
+    });
+    esposa._migV3 = true;
+  }
+
+  function migrarPendenciasFiscaisAgencia(){
+    const agencia = state.areas.agencia;
+    if(!agencia) return;
+    if(agencia._migV1) return; // já rodou essa migração antes, não repete
+    const julIdx = MONTHS.indexOf("Jul");
+    const novasDespesas = [
+      {nome:"MAED - PGDAS-D · Mar", valor:51.06},
+      {nome:"MAED - DCTFWEB · Abr", valor:102.12},
+      {nome:"CP-SEGUR. · Fev", valor:221.60},
+      {nome:"CP-SEGUR. · Mar", valor:219.65},
+      {nome:"CP-SEGUR. · Abr", valor:217.75},
+      {nome:"CP-SEGUR. · Mai", valor:197.15},
+      {nome:"SIMPLES NAC. · Mai", valor:6816.49}
+    ];
+    novasDespesas.forEach(nd=>{
+      const jaExiste = agencia.despesas.find(r => r.nome.trim().toLowerCase() === nd.nome.trim().toLowerCase());
+      if(jaExiste) return;
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = nd.valor;
+      agencia.despesas.push({id:uid(), nome:nd.nome, valores:valores, ativo:true});
+    });
+    agencia._migV1 = true;
+  }
+
+  function migrarPendenciasFiscaisEsposa2(){
+    const esposa = state.areas.esposa;
+    if(!esposa) return;
+    if(esposa._migV4) return; // já rodou essa migração antes, não repete
+    const julIdx = MONTHS.indexOf("Jul");
+    const novasDespesas = [
+      {nome:"PIS · Jun", valor:468.00},
+      {nome:"COFINS · Jun", valor:2160.00},
+      {nome:"IRPJ · 2º Tri", valor:18160.00},
+      {nome:"CSLL · 2º Tri", valor:8697.60},
+      {nome:"MAED - DCTFWEB · Jun", valor:250.00},
+      {nome:"CP-SEGUR. · Jun", valor:178.31}
+    ];
+    novasDespesas.forEach(nd=>{
+      const jaExiste = esposa.despesas.find(r => r.nome.trim().toLowerCase() === nd.nome.trim().toLowerCase());
+      if(jaExiste) return;
+      const valores = Array(MONTHS.length).fill(0);
+      valores[julIdx] = nd.valor;
+      esposa.despesas.push({id:uid(), nome:nd.nome, valores:valores, ativo:true});
+    });
+    esposa._migV4 = true;
+  }
+
+  function migrarAgruparPorRegras(areaKey, regras, flagName){
+    const area = state.areas[areaKey];
+    if(!area) return;
+    if(area[flagName]) return;
+    if(isGrouped(area.despesas)){ area[flagName] = true; return; }
+
+    const grupos = [];
+    area.despesas.forEach(row=>{
+      const regraAplicada = regras.find(r => r.match.test(row.nome));
+      const categoriaNome = regraAplicada ? regraAplicada.categoria : row.nome;
+      let grupo = grupos.find(g => g.nome === categoriaNome);
+      if(!grupo){
+        grupo = { id: uid(), nome: categoriaNome, items: [] };
+        grupos.push(grupo);
+      }
+      const itemNome = regraAplicada ? row.nome : "Geral";
+      const novoItem = { id: row.id, nome: itemNome, valores: row.valores };
+      if(row.ativo !== undefined) novoItem.ativo = row.ativo;
+      if(row.pago !== undefined) novoItem.pago = row.pago;
+      if(row.parcelas !== undefined) novoItem.parcelas = row.parcelas;
+      grupo.items.push(novoItem);
+    });
+
+    area.despesas = grupos;
+    area[flagName] = true;
+  }
+
+  const REGRAS_IMPOSTOS_AGENCIA = [
+    { match: /maed/i, categoria: "MAED" },
+    { match: /cp-?segur|inss/i, categoria: "CP-SEGUR (INSS)" },
+    { match: /simples/i, categoria: "SIMPLES NACIONAL" }
+  ];
+
+  const REGRAS_IMPOSTOS_ESPOSA = [
+    { match: /maed/i, categoria: "MAED" },
+    { match: /\biss\b/i, categoria: "ISS" },
+    { match: /irpj/i, categoria: "IRPJ" },
+    { match: /csll/i, categoria: "CSLL" },
+    { match: /inss|dctfweb|cp-?segur/i, categoria: "INSS (DCTFWeb)" },
+    { match: /\bpis\b/i, categoria: "PIS" },
+    { match: /cofins/i, categoria: "COFINS" },
+    { match: /\bdas\b|parcelamento das|das mensal/i, categoria: "DAS" },
+    { match: /lançamento de ofício|lancamento de oficio/i, categoria: "Lançamento de Ofício" }
+  ];
+
+  function migrarAgruparImpostosAgencia(){
+    migrarAgruparPorRegras("agencia", REGRAS_IMPOSTOS_AGENCIA, "_migGrupos");
+  }
+  function migrarAgruparImpostosEsposa(){
+    migrarAgruparPorRegras("esposa", REGRAS_IMPOSTOS_ESPOSA, "_migGrupos");
+  }
+
+  function migrarUnificarDespesasGeraisEsposa(){
+    const esposa = state.areas.esposa;
+    if(!esposa) return;
+    if(esposa._migUnificarGerais) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(esposa.despesas)){ esposa._migUnificarGerais = true; return; }
+
+    const nomesParaJuntar = [
+      "folha de pagamento", "editora", "capcut", "contabilidade",
+      "imposto federal", "icloud", "advogada", "canva pro", "workspace"
+    ];
+
+    const grupoUnificado = { id: uid(), nome: "Despesas Gerais", items: [] };
+    const restante = [];
+
+    esposa.despesas.forEach(group=>{
+      if(nomesParaJuntar.includes(group.nome.trim().toLowerCase())){
+        group.items.forEach(item=>{
+          grupoUnificado.items.push({
+            id: item.id,
+            nome: group.nome,
+            valores: item.valores,
+            ativo: item.ativo,
+            pago: item.pago,
+            parcelas: item.parcelas
+          });
+        });
+      } else {
+        restante.push(group);
+      }
+    });
+
+    if(grupoUnificado.items.length > 0){
+      // remove campos undefined que não existiam no item original
+      grupoUnificado.items.forEach(it=>{
+        Object.keys(it).forEach(k=>{ if(it[k] === undefined) delete it[k]; });
+      });
+      restante.push(grupoUnificado);
+    }
+
+    esposa.despesas = restante;
+    esposa._migUnificarGerais = true;
+  }
+
+  function migrarCriarParceladosEsposa(){
+    const esposa = state.areas.esposa;
+    if(!esposa) return;
+    if(esposa._migParcelados) return; // já rodou essa migração antes, não repete
+    if(!isGrouped(esposa.despesas)){ esposa._migParcelados = true; return; }
+    const jaExiste = esposa.despesas.find(g=>g.nome.trim().toLowerCase()==="parcelados");
+    if(!jaExiste){
+      esposa.despesas.push({ id: uid(), nome: "Parcelados", items: [] });
+    }
+    esposa._migParcelados = true;
+  }
+
+  function migrarRepetirJulhoDespesas(){
+    ["pf","agencia","esposa"].forEach(areaKey=>{
+      const data = state.areas[areaKey];
+      if(!data) return;
+      if(data._migRepetirJulho) return; // já rodou essa migração antes, não repete
+
+      const repetirItem = (item)=>{
+        const valorJulho = item.valores[0];
+        if(valorJulho){
+          for(let i=1; i<MONTHS.length; i++) item.valores[i] = valorJulho;
+        }
+      };
+
+      if(isGrouped(data.despesas)){
+        data.despesas.forEach(group=> group.items.forEach(repetirItem));
+      } else {
+        data.despesas.forEach(repetirItem);
+      }
+
+      data._migRepetirJulho = true;
+    });
+  }
+
+  function migrarNaoPagoEVencimento(){
+    ["pf","agencia","esposa"].forEach(areaKey=>{
+      const data = state.areas[areaKey];
+      if(!data) return;
+      if(data._migNaoPagoVencimento) return; // já rodou essa migração antes, não repete
+
+      const marcarItem = (item)=>{
+        item.pago = false;
+        if(item.vencimento === undefined) item.vencimento = "";
+      };
+
+      if(isGrouped(data.despesas)){
+        data.despesas.forEach(group=> group.items.forEach(marcarItem));
+      } else {
+        data.despesas.forEach(marcarItem);
+      }
+
+      data._migNaoPagoVencimento = true;
+    });
+  }
+
+  function migrarCorrigirPagoPorMes(){
+    ["pf","agencia","esposa"].forEach(areaKey=>{
+      const data = state.areas[areaKey];
+      if(!data) return;
+      if(data._migPagoPorMes) return; // já rodou essa migração antes, não repete
+
+      const converterItem = (item)=>{
+        if(item.pagoPorMes) return; // já está no formato novo
+        // restaura Julho como pago (estava assim antes da migração anterior zerar tudo)
+        // e mantém Agosto em diante como não pago, do jeito que foi pedido originalmente
+        item.pagoPorMes = [true, false, false, false, false, false];
+        delete item.pago;
+      };
+
+      if(isGrouped(data.despesas)){
+        data.despesas.forEach(group=> group.items.forEach(converterItem));
+      } else {
+        data.despesas.forEach(converterItem);
+      }
+
+      data._migPagoPorMes = true;
+    });
+  }
+
+  function migrarSepararStatusPagamento(){
+    const pf = state.areas.pf;
+    if(!pf) return;
+    if(pf._migV10) return; // já rodou essa migração antes, não repete
+    if(isGrouped(pf.despesas)){
+      // PAGO e NÃO PAGO eram status de pagamento, não categorias de gasto — remove-as da lista de categorias
+      pf.despesas = pf.despesas.filter(g=>{
+        const nome = g.nome.trim().toLowerCase();
+        return nome !== "pago" && nome !== "não pago" && nome !== "nao pago";
+      });
+    }
+    pf._migV10 = true;
+  }
+
+  const UNDO_STACK_MAX = 20;
+
+  function saveArea(key, opts){
+    opts = opts || {};
+    const def = AREA_DEFS[key];
+    if(!state.ultimoSnapshotPorArea) state.ultimoSnapshotPorArea = {};
+    if(!opts.semHistorico){
+      const anterior = state.ultimoSnapshotPorArea[key];
+      if(anterior !== undefined){
+        if(!state.undoStack) state.undoStack = [];
+        state.undoStack.push({areaKey:key, snapshot:anterior});
+        if(state.undoStack.length > UNDO_STACK_MAX) state.undoStack.shift();
+        atualizarBotaoDesfazer();
+      }
+    }
+    state.ultimoSnapshotPorArea[key] = JSON.stringify(state.areas[key]);
+    storageSet(def.storageKey, JSON.stringify(state.areas[key]));
+    flashSaved(key);
+  }
+
+  function desfazerUltimaAcao(){
+    if(!state.undoStack || state.undoStack.length === 0) return;
+    const { areaKey, snapshot } = state.undoStack.pop();
+    state.areas[areaKey] = JSON.parse(snapshot);
+    state.ultimoSnapshotPorArea[areaKey] = snapshot;
+    storageSet(AREA_DEFS[areaKey].storageKey, snapshot);
+    atualizarBotaoDesfazer();
+    renderAll();
+  }
+
+  function atualizarBotaoDesfazer(){
+    const btn = document.getElementById("btn-desfazer");
+    if(!btn) return;
+    const tem = state.undoStack && state.undoStack.length > 0;
+    btn.disabled = !tem;
+    btn.style.opacity = tem ? "1" : "0.45";
+    btn.title = tem ? `Desfazer última alteração (${state.undoStack.length} disponível(is))` : "Nada para desfazer ainda";
+  }
+
+  let saveTimers = {};
+  function flashSaved(key){
+    const el = document.getElementById("saved-" + key);
+    if(!el) return;
+    el.classList.add("show");
+    clearTimeout(saveTimers[key]);
+    saveTimers[key] = setTimeout(()=> el.classList.remove("show"), 1400);
+  }
+
+  // ---------- computations ----------
+  function rowTotal(row){
+    return row.valores.reduce((a,b)=>a+b,0);
+  }
+  function groupColTotals(group){
+    const cols = Array(MONTHS.length).fill(0);
+    group.items.forEach(it=>{
+      if(it.ativo === false) return; // desmarcado: não entra no total do mês
+      it.valores.forEach((v,i)=> cols[i]+=v);
+    });
+    return cols;
+  }
+  function sectionColTotals(rows){
+    const cols = Array(MONTHS.length).fill(0);
+    if(isGrouped(rows)){
+      rows.forEach(g=>{
+        const gc = groupColTotals(g);
+        gc.forEach((v,i)=> cols[i]+=v);
+      });
+    } else {
+      rows.forEach(r=>{
+        if(r.ativo === false) return; // desmarcado: não entra no total do mês
+        r.valores.forEach((v,i)=> cols[i]+=v);
+      });
+    }
+    return cols;
+  }
+  function sectionTotal(rows){
+    return sectionColTotals(rows).reduce((a,b)=>a+b,0);
+  }
+  function areaAnnual(key){
+    const d = state.areas[key];
+    if(state.mesFiltro === "todos"){
+      return { receitas: sectionTotal(d.receitas), despesas: sectionTotal(d.despesas) };
+    }
+    const i = state.mesFiltro;
+    return {
+      receitas: sectionColTotals(d.receitas)[i] || 0,
+      despesas: sectionColTotals(d.despesas)[i] || 0
+    };
+  }
+
+  // ---------- rendering: tabs ----------
+  function renderTabs(){
+    const nav = document.getElementById("tabs");
+    nav.innerHTML = "";
+    getTabOrder().forEach(key=>{
+      const def = AREA_DEFS[key];
+      if(!def) return;
+      const btn = document.createElement("button");
+      btn.className = "tab-btn" + (state.active===key ? " active":"");
+
+      const leftBtn = document.createElement("span");
+      leftBtn.className = "tab-move";
+      leftBtn.textContent = "‹";
+      leftBtn.title = "Mover aba para a esquerda";
+      leftBtn.onclick = (e)=>{ e.stopPropagation(); moverAba(key, -1); };
+
+      const rightBtn = document.createElement("span");
+      rightBtn.className = "tab-move";
+      rightBtn.textContent = "›";
+      rightBtn.title = "Mover aba para a direita";
+      rightBtn.onclick = (e)=>{ e.stopPropagation(); moverAba(key, 1); };
+
+      const label = document.createElement("span");
+      label.className = "tab-label";
+      label.innerHTML = (key!=="resumo" ? `<span class="dot" style="background:${def.color}"></span>`:"") + def.label;
+
+      btn.appendChild(leftBtn);
+      btn.appendChild(label);
+      btn.appendChild(rightBtn);
+      btn.onclick = () => { state.active = key; renderAll(); };
+      nav.appendChild(btn);
+    });
+  }
+
+  function getTabOrder(){
+    const todasChaves = Object.keys(AREA_DEFS);
+    if(!state.tabOrder || !Array.isArray(state.tabOrder)){
+      state.tabOrder = todasChaves.slice();
+    } else {
+      // remove abas que não existem mais
+      state.tabOrder = state.tabOrder.filter(k=>todasChaves.includes(k));
+      // inclui abas novas na posição relativa correta (baseada na ordem padrão de AREA_DEFS),
+      // em vez de sempre jogar no final
+      todasChaves.forEach((k, defIdx)=>{
+        if(state.tabOrder.includes(k)) return;
+        let posInsercao = state.tabOrder.length;
+        for(let i=defIdx+1;i<todasChaves.length;i++){
+          const idxNoAtual = state.tabOrder.indexOf(todasChaves[i]);
+          if(idxNoAtual !== -1){ posInsercao = idxNoAtual; break; }
+        }
+        state.tabOrder.splice(posInsercao, 0, k);
+      });
+    }
+    return state.tabOrder;
+  }
+
+  function moverAba(key, direcao){
+    const ordem = getTabOrder();
+    const idx = ordem.indexOf(key);
+    if(idx < 0) return;
+    if(moverArrayItem(ordem, idx, direcao)){
+      storageSet(TAB_ORDER_KEY, JSON.stringify(ordem));
+      renderTabs();
+    }
+  }
+
+  // ---------- rendering: area table ----------
+  function renderAreaSection(key){
+    const def = AREA_DEFS[key];
+    const data = state.areas[key];
+
+    const wrap = document.createElement("div");
+
+    const heading = document.createElement("div");
+    heading.className = "area-heading";
+    heading.innerHTML = `
+      <h2>${def.label}${state.mesFiltro==="todos" ? "" : ` · ${MONTHS[state.mesFiltro]}`}</h2>
+      <div class="save-indicator" id="saved-${key}"><span class="pulse"></span>Salvo</div>
+    `;
+    wrap.appendChild(heading);
+
+    if(state.mesFiltro !== "todos"){
+      const filtroAviso = document.createElement("div");
+      filtroAviso.className = "filtro-mes-aviso";
+      filtroAviso.innerHTML = `<span class="sdot"></span>Mostrando somente <b>${MONTHS[state.mesFiltro]}</b> — qualquer valor digitado agora vai para este mês. Troque em "Ver", no topo, para ver ou editar outro mês.`;
+      wrap.appendChild(filtroAviso);
+    }
+
+    wrap.appendChild(resumoPagamentoCards(key));
+
+    const card = document.createElement("div");
+    card.className = "card";
+    const scroll = document.createElement("div");
+    scroll.className = "table-scroll";
+
+    const table = document.createElement("table");
+    table.className = "ledger" + (state.mesFiltro !== "todos" ? " tabela-sem-total" : "");
+
+    // head
+    const thead = document.createElement("thead");
+    let headRow = `<tr><th class="cat">Categoria</th>`;
+    MONTHS.forEach((m,i)=> headRow += `<th class="mcol-${i}">${m}</th>`);
+    headRow += `<th class="total-col-th">Total</th><th></th></tr>`;
+    thead.innerHTML = headRow;
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    tbody.appendChild(sectionLabelRow("Receitas", "receita-tag"));
+    data.receitas.forEach(row=>{
+      tbody.appendChild(dataRow(key,"receitas",row, (id)=>removeRow(key,"receitas",id)));
+    });
+    tbody.appendChild(subtotalRow(key,"receitas", data.receitas, "SUBTOTAL RECEITAS"));
+
+    tbody.appendChild(sectionLabelRow("Despesas", "despesa-tag"));
+    if(isGrouped(data.despesas)){
+      data.despesas.forEach((group, idx)=>{
+        if(idx > 0) tbody.appendChild(categorySpacerRow());
+        tbody.appendChild(categoriaHeaderRow(key, group));
+        const isParceladosCategoria = group.nome.trim().toLowerCase() === "parcelados";
+        group.items.forEach(item=>{
+          const outrasCategorias = data.despesas.filter(g=>g.id!==group.id).map(g=>({id:g.id, nome:g.nome}));
+          tbody.appendChild(dataRow(key,"despesas",item, (id)=>removeItemPf(key, group.id,id), {indent:true, parcelas:isParceladosCategoria, onMove:(direcao)=>moverItemGrupo(key, group.id, item.id, direcao), groupId:group.id, categoriasParaMover:outrasCategorias}));
+          if(isParceladosCategoria) tbody.appendChild(parcelaConfigRow(key, group, item));
+          tbody.appendChild(repetirConfigRow(key, item));
+        });
+        if(isParceladosCategoria){
+          tbody.appendChild(categoriaSubtotalRow(key, group));
+          tbody.appendChild(dividirParceladosRow(key, group));
+        }
+      });
+    } else {
+      data.despesas.forEach((row, idx)=>{
+        if(idx > 0) tbody.appendChild(categorySpacerRow());
+        tbody.appendChild(dataRow(key,"despesas",row, (id)=>removeRow(key,"despesas",id), {separated:true}));
+        tbody.appendChild(repetirConfigRow(key, row));
+      });
+    }
+    tbody.appendChild(subtotalRow(key,"despesas", data.despesas, "SUBTOTAL DESPESAS"));
+
+    tbody.appendChild(saldoRow(key));
+
+    table.appendChild(tbody);
+    scroll.appendChild(table);
+    card.appendChild(scroll);
+
+    const legendRow = document.createElement("div");
+    legendRow.className = "legend";
+    legendRow.style.padding = "12px 16px";
+    legendRow.innerHTML = isGrouped(data.despesas)
+      ? `<b>Como usar:</b> cada categoria de despesa (Carro, Cartões, Fixas, etc.) pode ter várias despesas dentro dela. Clique em "+ item" ao lado do nome da categoria para adicionar uma nova despesa dentro dela. O total da categoria soma tudo que está dentro automaticamente. A caixinha ao lado do nome de cada despesa liga/desliga se ela entra no total deste mês. Use o botão "repetir" para copiar um valor para todos os meses ou só para um período escolhido.`
+      : `<b>Como usar:</b> clique em qualquer valor ou nome de categoria para editar. Os totais, subtotais e o saldo se recalculam sozinhos. Use "+ nova categoria" para adicionar linhas. Nas despesas, a caixinha ao lado do nome liga/desliga se aquela conta entra no total deste mês. Use o botão "repetir" para copiar um valor para todos os meses ou só para um período escolhido.`;
+    card.appendChild(legendRow);
+
+    wrap.appendChild(card);
+
+    const addBtns = document.createElement("div");
+    addBtns.style.display = "flex";
+    addBtns.style.gap = "10px";
+    addBtns.style.flexWrap = "wrap";
+    const addReceita = document.createElement("button");
+    addReceita.className = "add-row-btn";
+    addReceita.textContent = "+ nova categoria de receita";
+    addReceita.onclick = () => addRow(key,"receitas");
+    const addDespesa = document.createElement("button");
+    addDespesa.className = "add-row-btn";
+    addDespesa.textContent = isGrouped(data.despesas) ? "+ nova categoria de despesa" : "+ nova categoria de despesa";
+    addDespesa.onclick = () => isGrouped(data.despesas) ? addGroupPf(key) : addRow(key,"despesas");
+    addBtns.appendChild(addReceita);
+    addBtns.appendChild(addDespesa);
+    wrap.appendChild(addBtns);
+
+    wrap.appendChild(listasPagamentoArea(key));
+
+    return wrap;
+  }
+
+  function sectionLabelRow(label, tagClass){
+    const tr = document.createElement("tr");
+    tr.className = "section-row";
+    const td = document.createElement("td");
+    td.colSpan = MONTHS.length + 3;
+    td.textContent = label;
+    td.className = tagClass;
+    tr.appendChild(td);
+    return tr;
+  }
+
+  function categorySpacerRow(){
+    const tr = document.createElement("tr");
+    tr.className = "category-spacer-row";
+    const td = document.createElement("td");
+    td.colSpan = MONTHS.length + 3;
+    tr.appendChild(td);
+    return tr;
+  }
+
+  function dataRow(areaKey, type, row, onDelete, opts){
+    opts = opts || {};
+    const tr = document.createElement("tr");
+    tr.dataset.rowId = row.id;
+    if(opts.indent) tr.className = "item-row";
+    if(opts.separated) tr.classList.add("despesa-row-sep");
+    if(type === "despesas" && row.ativo === false) tr.classList.add("row-inactive");
+
+    const tdCat = document.createElement("td");
+    tdCat.className = "cat";
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "cat-name-wrap";
+    if(type === "despesas"){
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.className = "ativo-checkbox";
+      chk.checked = row.ativo !== false;
+      chk.title = "Incluir esta despesa no total deste mês";
+      chk.addEventListener("change", (e)=>{
+        row.ativo = e.target.checked;
+        tr.classList.toggle("row-inactive", !e.target.checked);
+        saveArea(areaKey);
+        updateComputed(areaKey);
+      });
+      nameWrap.appendChild(chk);
+    }
+    const nameInput = document.createElement("input");
+    nameInput.className = "name-input";
+    nameInput.value = row.nome;
+    nameInput.addEventListener("change", (e)=>{
+      row.nome = e.target.value;
+      saveArea(areaKey);
+    });
+    nameWrap.appendChild(nameInput);
+    if(opts.parcelas){
+      const pBtn = document.createElement("button");
+      pBtn.type = "button";
+      pBtn.className = "parcela-toggle-btn";
+      pBtn.textContent = "parcelas";
+      pBtn.onclick = () => toggleParcelaRow(row.id);
+      nameWrap.appendChild(pBtn);
+    }
+    if(type === "despesas"){
+      const repBtn = document.createElement("button");
+      repBtn.type = "button";
+      repBtn.className = "parcela-toggle-btn";
+      repBtn.textContent = "repetir";
+      repBtn.title = "Repetir este valor em todos os meses ou num período";
+      repBtn.onclick = () => toggleRepetirRow(row.id);
+      nameWrap.appendChild(repBtn);
+    }
+    if(opts.categoriasParaMover && opts.categoriasParaMover.length > 0){
+      const moverSelect = document.createElement("select");
+      moverSelect.className = "mover-categoria-select";
+      moverSelect.title = "Mover esta conta para outra categoria";
+      const optPadrao = document.createElement("option");
+      optPadrao.value = "";
+      optPadrao.textContent = "mover p/...";
+      moverSelect.appendChild(optPadrao);
+      opts.categoriasParaMover.forEach(cat=>{
+        const o = document.createElement("option");
+        o.value = cat.id;
+        o.textContent = cat.nome;
+        moverSelect.appendChild(o);
+      });
+      moverSelect.addEventListener("change", (e)=>{
+        const destinoId = e.target.value;
+        if(!destinoId) return;
+        moverItemParaCategoria(areaKey, opts.groupId, row.id, destinoId);
+      });
+      nameWrap.appendChild(moverSelect);
+    }
+    tdCat.appendChild(nameWrap);
+    if(type === "despesas"){
+      const mesRef = getMesReferenciaPago();
+      const pagoBadge = document.createElement("button");
+      pagoBadge.type = "button";
+      pagoBadge.className = "pago-badge " + (isPagoItem(row, mesRef) ? "pago" : "nao-pago");
+      pagoBadge.textContent = (isPagoItem(row, mesRef) ? "Pago" : "Não pago") + " · " + MONTHS[mesRef];
+      pagoBadge.title = `Status de ${MONTHS[mesRef]} — clique para alternar. Cada mês tem seu próprio status; use o "Ver" no topo para editar outro mês.`;
+      pagoBadge.onclick = () => {
+        const novo = !isPagoItem(row, mesRef);
+        setPagoItem(row, mesRef, novo);
+        pagoBadge.className = "pago-badge " + (novo ? "pago" : "nao-pago");
+        pagoBadge.textContent = (novo ? "Pago" : "Não pago") + " · " + MONTHS[mesRef];
+        saveArea(areaKey);
+      };
+      tdCat.appendChild(pagoBadge);
+
+      const vencWrap = document.createElement("div");
+      vencWrap.className = "vencimento-wrap";
+      const vencLabel = document.createElement("span");
+      vencLabel.className = "vencimento-label";
+      vencLabel.textContent = "Vence:";
+      const vencInput = document.createElement("input");
+      vencInput.type = "text";
+      vencInput.className = "vencimento-input";
+      vencInput.placeholder = "dd/mm";
+      vencInput.value = row.vencimento || "";
+      vencInput.addEventListener("change", (e)=>{
+        row.vencimento = e.target.value;
+        saveArea(areaKey);
+      });
+      vencWrap.appendChild(vencLabel);
+      vencWrap.appendChild(vencInput);
+      tdCat.appendChild(vencWrap);
+    }
+    if(opts.parcelas && row.parcelas){
+      const badge = document.createElement("div");
+      badge.className = "parcela-badge";
+      badge.textContent = `${row.parcelas.qtd}x de R$ ${fmtBRL(row.parcelas.valor)} · a partir de ${MONTHS[row.parcelas.mesInicio]}`;
+      tdCat.appendChild(badge);
+    }
+    tr.appendChild(tdCat);
+
+    for(let i=0;i<MONTHS.length;i++){
+      const td = document.createElement("td");
+      td.className = `mcol-${i}`;
+      const input = document.createElement("input");
+      input.className = "val-input";
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.autocomplete = "off";
+      input.setAttribute("autocomplete", "off");
+      input.value = row.valores[i] ? fmtBRL(row.valores[i]) : "";
+      input.placeholder = "0,00";
+      input.addEventListener("focus", (e)=> e.target.select());
+      input.addEventListener("change", (e)=>{
+        const val = parseInput(e.target.value);
+        row.valores[i] = val;
+        e.target.value = val ? fmtBRL(val) : "";
+        saveArea(areaKey);
+        updateComputed(areaKey);
+        if(opts.onValueChange) setTimeout(opts.onValueChange, 0);
+      });
+      td.appendChild(input);
+      tr.appendChild(td);
+    }
+
+    const tdTotal = document.createElement("td");
+    tdTotal.className = "total-cell total-col-cell" + (opts.hideTotal ? " total-hidden" : "");
+    tdTotal.id = `total-${areaKey}-${type}-${row.id}`;
+    tdTotal.textContent = fmtBRL(rowTotal(row));
+    tr.appendChild(tdTotal);
+
+    const tdDel = document.createElement("td");
+    const tdDelWrap = document.createElement("div");
+    tdDelWrap.className = "row-actions";
+    const upBtn = document.createElement("button");
+    upBtn.type = "button";
+    upBtn.className = "row-move";
+    upBtn.innerHTML = "&uarr;";
+    upBtn.title = "Mover para cima";
+    upBtn.onclick = () => (opts.onMove ? opts.onMove(-1) : moverLinha(areaKey, type, row.id, -1));
+    const downBtn = document.createElement("button");
+    downBtn.type = "button";
+    downBtn.className = "row-move";
+    downBtn.innerHTML = "&darr;";
+    downBtn.title = "Mover para baixo";
+    downBtn.onclick = () => (opts.onMove ? opts.onMove(1) : moverLinha(areaKey, type, row.id, 1));
+    tdDelWrap.appendChild(upBtn);
+    tdDelWrap.appendChild(downBtn);
+    const delBtn = document.createElement("button");
+    delBtn.className = "row-del";
+    delBtn.innerHTML = "&times;";
+    delBtn.title = opts.indent ? "Remover item" : "Remover categoria";
+    delBtn.onclick = () => onDelete(row.id);
+    tdDelWrap.appendChild(delBtn);
+    tdDel.appendChild(tdDelWrap);
+    tr.appendChild(tdDel);
+
+    return tr;
+  }
+
+  function categoriaHeaderRow(areaKey, group){
+    const tr = document.createElement("tr");
+    tr.className = "cat-group-row";
+
+    const tdCat = document.createElement("td");
+    tdCat.className = "cat";
+    const wrapDiv = document.createElement("div");
+    wrapDiv.className = "cat-name-wrap";
+    const nameInput = document.createElement("input");
+    nameInput.className = "name-input";
+    nameInput.value = group.nome;
+    nameInput.addEventListener("change", (e)=>{
+      group.nome = e.target.value;
+      saveArea(areaKey);
+    });
+    const addItemBtn = document.createElement("button");
+    addItemBtn.className = "add-item-btn";
+    addItemBtn.textContent = "+ item";
+    addItemBtn.title = "Adicionar despesa dentro desta categoria";
+    addItemBtn.onclick = () => addItemPf(areaKey, group.id);
+    wrapDiv.appendChild(nameInput);
+    wrapDiv.appendChild(addItemBtn);
+    tdCat.appendChild(wrapDiv);
+    tr.appendChild(tdCat);
+
+    const cols = groupColTotals(group);
+    for(let i=0;i<MONTHS.length;i++){
+      const td = document.createElement("td");
+      td.className = `mcol-${i}`;
+      td.id = `catsub-${areaKey}-${group.id}-m${i}`;
+      td.textContent = fmtBRL(cols[i]);
+      tr.appendChild(td);
+    }
+    const tdTotal = document.createElement("td");
+    tdTotal.id = `catsub-${areaKey}-${group.id}-total`;
+    tdTotal.className = "total-col-cell";
+    tdTotal.textContent = fmtBRL(cols.reduce((a,b)=>a+b,0));
+    tr.appendChild(tdTotal);
+
+    const tdDel = document.createElement("td");
+    const tdDelWrap = document.createElement("div");
+    tdDelWrap.className = "row-actions";
+    const upBtn = document.createElement("button");
+    upBtn.type = "button";
+    upBtn.className = "row-move";
+    upBtn.innerHTML = "&uarr;";
+    upBtn.title = "Mover categoria para cima";
+    upBtn.onclick = () => moverGrupo(areaKey, group.id, -1);
+    const downBtn = document.createElement("button");
+    downBtn.type = "button";
+    downBtn.className = "row-move";
+    downBtn.innerHTML = "&darr;";
+    downBtn.title = "Mover categoria para baixo";
+    downBtn.onclick = () => moverGrupo(areaKey, group.id, 1);
+    tdDelWrap.appendChild(upBtn);
+    tdDelWrap.appendChild(downBtn);
+    const delBtn = document.createElement("button");
+    delBtn.className = "row-del";
+    delBtn.innerHTML = "&times;";
+    delBtn.title = "Remover categoria inteira";
+    delBtn.onclick = () => removeGroupPf(areaKey, group.id);
+    tdDelWrap.appendChild(delBtn);
+    tdDel.appendChild(tdDelWrap);
+    tr.appendChild(tdDel);
+
+    return tr;
+  }
+
+  function categoriaSubtotalRow(areaKey, group){
+    const tr = document.createElement("tr");
+    tr.className = "subtotal-row";
+    const tdCat = document.createElement("td");
+    tdCat.className = "cat";
+    tdCat.textContent = "SUBTOTAL " + group.nome.toUpperCase();
+    tr.appendChild(tdCat);
+
+    const cols = groupColTotals(group);
+    for(let i=0;i<MONTHS.length;i++){
+      const td = document.createElement("td");
+      td.className = `mcol-${i}`;
+      td.id = `catfinal-${areaKey}-${group.id}-m${i}`;
+      td.textContent = fmtBRL(cols[i]);
+      tr.appendChild(td);
+    }
+    const tdTotal = document.createElement("td");
+    tdTotal.id = `catfinal-${areaKey}-${group.id}-total`;
+    tdTotal.className = "total-col-cell";
+    tdTotal.textContent = fmtBRL(cols.reduce((a,b)=>a+b,0));
+    tr.appendChild(tdTotal);
+    tr.appendChild(document.createElement("td"));
+    return tr;
+  }
+
+  function dividirParceladosRow(areaKey, group){
+    const tr = document.createElement("tr");
+    tr.className = "parcela-config-row";
+    tr.style.display = "table-row";
+
+    const td = document.createElement("td");
+    td.colSpan = MONTHS.length + 3;
+
+    const totalAtual = groupColTotals(group).reduce((a,b)=>a+b,0);
+
+    const form = document.createElement("div");
+    form.className = "parcela-form";
+
+    const labelTotal = document.createElement("label");
+    labelTotal.innerHTML = `<span>Total atual da categoria</span>`;
+    const totalDisplay = document.createElement("div");
+    totalDisplay.style.cssText = "font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;padding:6px 0;";
+    totalDisplay.textContent = "R$ " + fmtBRL(totalAtual);
+    labelTotal.appendChild(totalDisplay);
+
+    const labelQtd = document.createElement("label");
+    labelQtd.innerHTML = `<span>Dividir em quantas vezes</span>`;
+    const inputQtd = document.createElement("input");
+    inputQtd.type = "number";
+    inputQtd.min = "1";
+    inputQtd.id = `dividir-qtd-${areaKey}-${group.id}`;
+    inputQtd.placeholder = "Ex: 3";
+    labelQtd.appendChild(inputQtd);
+
+    const labelMes = document.createElement("label");
+    labelMes.innerHTML = `<span>A partir de</span>`;
+    const selectMes = document.createElement("select");
+    selectMes.id = `dividir-mes-${areaKey}-${group.id}`;
+    MONTHS.forEach((m,i)=>{
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = m;
+      selectMes.appendChild(opt);
+    });
+    labelMes.appendChild(selectMes);
+
+    const applyBtn = document.createElement("button");
+    applyBtn.type = "button";
+    applyBtn.className = "parcela-apply-btn";
+    applyBtn.textContent = "Adicionar parcelamento";
+    applyBtn.onclick = () => aplicarDivisaoParcelados(areaKey, group.id, totalAtual);
+
+    form.appendChild(labelTotal);
+    form.appendChild(labelQtd);
+    form.appendChild(labelMes);
+    form.appendChild(applyBtn);
+
+    const dica = document.createElement("div");
+    dica.className = "legend";
+    dica.style.marginTop = "6px";
+    dica.textContent = "Isso cria uma nova linha com o valor total dividido pela quantidade de parcelas, espalhado a partir do mês escolhido. As contas que já existem na categoria continuam do jeito que estão.";
+
+    td.appendChild(form);
+    td.appendChild(dica);
+    tr.appendChild(td);
+    return tr;
+  }
+
+  function aplicarDivisaoParcelados(areaKey, groupId, totalAtual){
+    const qtdEl = document.getElementById(`dividir-qtd-${areaKey}-${groupId}`);
+    const mesEl = document.getElementById(`dividir-mes-${areaKey}-${groupId}`);
+    const qtd = parseInt(qtdEl.value, 10);
+    const mesInicio = parseInt(mesEl.value, 10);
+    if(!qtd || qtd < 1){
+      alert("Preencha em quantas vezes você quer dividir.");
+      return;
+    }
+    const group = state.areas[areaKey].despesas.find(g=>g.id===groupId);
+    if(!group) return;
+    const valorParcela = totalAtual / qtd;
+    const valores = Array(MONTHS.length).fill(0);
+    for(let i=mesInicio; i<mesInicio+qtd && i<MONTHS.length; i++){
+      valores[i] = valorParcela;
+    }
+    group.items.push({
+      id: uid(),
+      nome: `Parcelamento (${qtd}x de R$ ${fmtBRL(valorParcela)})`,
+      valores,
+      parcelas: { mesInicio, valor: valorParcela, qtd }
+    });
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  function parcelaConfigRow(areaKey, group, item){
+    const tr = document.createElement("tr");
+    tr.className = "parcela-config-row";
+    tr.id = `parcela-cfg-${item.id}`;
+    tr.style.display = "none";
+
+    const td = document.createElement("td");
+    td.colSpan = MONTHS.length + 3;
+
+    const form = document.createElement("div");
+    form.className = "parcela-form";
+
+    const labelMes = document.createElement("label");
+    labelMes.textContent = "Mês inicial";
+    const selectMes = document.createElement("select");
+    selectMes.id = `parcela-mes-${item.id}`;
+    MONTHS.forEach((m,i)=>{
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = m;
+      if(item.parcelas && item.parcelas.mesInicio === i) opt.selected = true;
+      selectMes.appendChild(opt);
+    });
+    labelMes.appendChild(selectMes);
+
+    const labelValor = document.createElement("label");
+    labelValor.textContent = "Valor da parcela";
+    const inputValor = document.createElement("input");
+    inputValor.type = "text";
+    inputValor.inputMode = "decimal";
+    inputValor.id = `parcela-valor-${item.id}`;
+    inputValor.placeholder = "0,00";
+    inputValor.value = item.parcelas ? fmtBRL(item.parcelas.valor) : (rowTotal(item) ? fmtBRL(rowTotal(item)) : "");
+    labelValor.appendChild(inputValor);
+
+    const labelQtd = document.createElement("label");
+    labelQtd.textContent = "Quantidade de parcelas";
+    const inputQtd = document.createElement("input");
+    inputQtd.type = "number";
+    inputQtd.min = "1";
+    inputQtd.id = `parcela-qtd-${item.id}`;
+    inputQtd.value = item.parcelas ? item.parcelas.qtd : "";
+    labelQtd.appendChild(inputQtd);
+
+    const applyBtn = document.createElement("button");
+    applyBtn.type = "button";
+    applyBtn.className = "parcela-apply-btn";
+    applyBtn.textContent = "Aplicar";
+    applyBtn.onclick = () => aplicarParcelas(areaKey, group.id, item.id);
+
+    form.appendChild(labelMes);
+    form.appendChild(labelValor);
+    form.appendChild(labelQtd);
+    form.appendChild(applyBtn);
+
+    if(item.parcelas){
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "parcela-apply-btn";
+      clearBtn.style.background = "var(--wine)";
+      clearBtn.textContent = "Remover parcelamento";
+      clearBtn.onclick = () => limparParcelas(areaKey, group.id, item.id);
+      form.appendChild(clearBtn);
+    }
+
+    td.appendChild(form);
+    tr.appendChild(td);
+    return tr;
+  }
+
+  function toggleParcelaRow(itemId){
+    const el = document.getElementById(`parcela-cfg-${itemId}`);
+    if(!el) return;
+    el.style.display = (el.style.display === "none") ? "table-row" : "none";
+  }
+
+  function aplicarParcelas(areaKey, groupId, itemId){
+    const group = state.areas[areaKey].despesas.find(g=>g.id===groupId);
+    if(!group) return;
+    const item = group.items.find(it=>it.id===itemId);
+    if(!item) return;
+
+    const mesInicio = parseInt(document.getElementById(`parcela-mes-${itemId}`).value, 10);
+    const valor = parseInput(document.getElementById(`parcela-valor-${itemId}`).value);
+    const qtd = parseInt(document.getElementById(`parcela-qtd-${itemId}`).value, 10);
+
+    if(!valor || !qtd || qtd < 1){
+      alert("Preencha o valor da parcela e a quantidade de parcelas.");
+      return;
+    }
+
+    item.parcelas = { mesInicio, valor, qtd };
+    item.valores = Array(MONTHS.length).fill(0);
+    for(let i = mesInicio; i < mesInicio + qtd && i < MONTHS.length; i++){
+      item.valores[i] = valor;
+    }
+
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  function limparParcelas(areaKey, groupId, itemId){
+    const group = state.areas[areaKey].despesas.find(g=>g.id===groupId);
+    if(!group) return;
+    const item = group.items.find(it=>it.id===itemId);
+    if(!item) return;
+    delete item.parcelas;
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  function repetirConfigRow(areaKey, row){
+    const tr = document.createElement("tr");
+    tr.className = "parcela-config-row";
+    tr.id = `repetir-cfg-${row.id}`;
+    tr.style.display = "none";
+
+    const td = document.createElement("td");
+    td.colSpan = MONTHS.length + 3;
+
+    const form = document.createElement("div");
+    form.className = "parcela-form";
+
+    const labelValor = document.createElement("label");
+    labelValor.textContent = "Valor a repetir";
+    const inputValor = document.createElement("input");
+    inputValor.type = "text";
+    inputValor.inputMode = "decimal";
+    inputValor.id = `repetir-valor-${row.id}`;
+    inputValor.placeholder = "0,00";
+    labelValor.appendChild(inputValor);
+
+    const labelModo = document.createElement("label");
+    labelModo.textContent = "Repetir em";
+    const selectModo = document.createElement("select");
+    selectModo.id = `repetir-modo-${row.id}`;
+    const optTodos = document.createElement("option");
+    optTodos.value = "todos"; optTodos.textContent = "Todos os meses";
+    const optPeriodo = document.createElement("option");
+    optPeriodo.value = "periodo"; optPeriodo.textContent = "Período selecionado";
+    selectModo.appendChild(optTodos);
+    selectModo.appendChild(optPeriodo);
+    labelModo.appendChild(selectModo);
+
+    const labelDe = document.createElement("label");
+    labelDe.textContent = "De";
+    labelDe.className = "repetir-periodo-label";
+    const selectDe = document.createElement("select");
+    selectDe.id = `repetir-de-${row.id}`;
+    MONTHS.forEach((m,i)=>{
+      const o = document.createElement("option");
+      o.value = i; o.textContent = m;
+      selectDe.appendChild(o);
+    });
+    labelDe.appendChild(selectDe);
+
+    const labelAte = document.createElement("label");
+    labelAte.textContent = "Até";
+    labelAte.className = "repetir-periodo-label";
+    const selectAte = document.createElement("select");
+    selectAte.id = `repetir-ate-${row.id}`;
+    MONTHS.forEach((m,i)=>{
+      const o = document.createElement("option");
+      o.value = i; o.textContent = m;
+      if(i === MONTHS.length - 1) o.selected = true;
+      selectAte.appendChild(o);
+    });
+    labelAte.appendChild(selectAte);
+
+    labelDe.style.display = "none";
+    labelAte.style.display = "none";
+    selectModo.addEventListener("change", ()=>{
+      const mostrar = selectModo.value === "periodo";
+      labelDe.style.display = mostrar ? "" : "none";
+      labelAte.style.display = mostrar ? "" : "none";
+    });
+
+    const applyBtn = document.createElement("button");
+    applyBtn.type = "button";
+    applyBtn.className = "parcela-apply-btn";
+    applyBtn.textContent = "Aplicar";
+    applyBtn.onclick = () => aplicarRepetir(areaKey, row);
+
+    form.appendChild(labelValor);
+    form.appendChild(labelModo);
+    form.appendChild(labelDe);
+    form.appendChild(labelAte);
+    form.appendChild(applyBtn);
+
+    td.appendChild(form);
+    tr.appendChild(td);
+    return tr;
+  }
+
+  function toggleRepetirRow(rowId){
+    const el = document.getElementById(`repetir-cfg-${rowId}`);
+    if(!el) return;
+    el.style.display = (el.style.display === "none") ? "table-row" : "none";
+  }
+
+  function aplicarRepetir(areaKey, row){
+    const valor = parseInput(document.getElementById(`repetir-valor-${row.id}`).value);
+    const modo = document.getElementById(`repetir-modo-${row.id}`).value;
+    if(!valor){
+      alert("Preencha o valor a repetir.");
+      return;
+    }
+    if(modo === "todos"){
+      const confirmar = confirm(`Isso vai substituir o valor de TODOS os ${MONTHS.length} meses desta linha por R$ ${fmtBRL(valor)}. Confirma?`);
+      if(!confirmar) return;
+      for(let i=0;i<MONTHS.length;i++) row.valores[i] = valor;
+    } else {
+      const de = parseInt(document.getElementById(`repetir-de-${row.id}`).value, 10);
+      const ate = parseInt(document.getElementById(`repetir-ate-${row.id}`).value, 10);
+      const inicio = Math.min(de, ate);
+      const fim = Math.max(de, ate);
+      for(let i=inicio;i<=fim;i++) row.valores[i] = valor;
+    }
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  function subtotalRow(areaKey, type, rows, label){
+    const tr = document.createElement("tr");
+    tr.className = "subtotal-row";
+    const tdCat = document.createElement("td");
+    tdCat.className = "cat";
+    tdCat.textContent = label;
+    tr.appendChild(tdCat);
+
+    const cols = sectionColTotals(rows);
+    for(let i=0;i<MONTHS.length;i++){
+      const td = document.createElement("td");
+      td.className = `mcol-${i}`;
+      td.id = `subtotal-${areaKey}-${type}-m${i}`;
+      td.textContent = fmtBRL(cols[i]);
+      tr.appendChild(td);
+    }
+    const tdTotal = document.createElement("td");
+    tdTotal.id = `subtotal-${areaKey}-${type}-total`;
+    tdTotal.className = "total-col-cell";
+    tdTotal.textContent = fmtBRL(cols.reduce((a,b)=>a+b,0));
+    tr.appendChild(tdTotal);
+    tr.appendChild(document.createElement("td"));
+    return tr;
+  }
+
+  function saldoRow(areaKey){
+    const data = state.areas[areaKey];
+    const rc = sectionColTotals(data.receitas);
+    const dc = sectionColTotals(data.despesas);
+    const tr = document.createElement("tr");
+    tr.className = "saldo-row";
+    const tdCat = document.createElement("td");
+    tdCat.className = "cat";
+    tdCat.textContent = "Saldo";
+    tr.appendChild(tdCat);
+    let totalSaldo = 0;
+    for(let i=0;i<MONTHS.length;i++){
+      const v = rc[i]-dc[i];
+      totalSaldo += v;
+      const td = document.createElement("td");
+      td.className = `mcol-${i}`;
+      td.id = `saldo-${areaKey}-m${i}`;
+      td.textContent = fmtBRL(v);
+      if(v<0) td.classList.add("neg"); else td.classList.add("pos-dark");
+      tr.appendChild(td);
+    }
+    const tdTotal = document.createElement("td");
+    tdTotal.id = `saldo-${areaKey}-total`;
+    tdTotal.textContent = fmtBRL(totalSaldo);
+    if(totalSaldo<0) tdTotal.classList.add("neg"); else tdTotal.classList.add("pos-dark");
+    tr.appendChild(tdTotal);
+    tr.appendChild(document.createElement("td"));
+    return tr;
+  }
+
+  function updateComputed(areaKey){
+    const data = state.areas[areaKey];
+
+    // receitas: sempre lista simples
+    updateFlatRows(areaKey, "receitas", data.receitas);
+    updateSectionSubtotal(areaKey, "receitas", data.receitas);
+
+    // despesas: pode ser lista simples ou categorias com itens
+    if(isGrouped(data.despesas)){
+      data.despesas.forEach(group=>{
+        updateFlatRows(areaKey, "despesas", group.items);
+        const cols = groupColTotals(group);
+        for(let i=0;i<MONTHS.length;i++){
+          const el = document.getElementById(`catsub-${areaKey}-${group.id}-m${i}`);
+          if(el) el.textContent = fmtBRL(cols[i]);
+        }
+        const totalEl = document.getElementById(`catsub-${areaKey}-${group.id}-total`);
+        if(totalEl) totalEl.textContent = fmtBRL(cols.reduce((a,b)=>a+b,0));
+      });
+    } else {
+      updateFlatRows(areaKey, "despesas", data.despesas);
+    }
+    updateSectionSubtotal(areaKey, "despesas", data.despesas);
+
+    const rc = sectionColTotals(data.receitas);
+    const dc = sectionColTotals(data.despesas);
+    let totalSaldo = 0;
+    for(let i=0;i<MONTHS.length;i++){
+      const v = rc[i]-dc[i];
+      totalSaldo += v;
+      const el = document.getElementById(`saldo-${areaKey}-m${i}`);
+      if(el){
+        el.textContent = fmtBRL(v);
+        el.classList.toggle("neg", v<0);
+        el.classList.toggle("pos-dark", v>=0);
+      }
+    }
+    const totalEl = document.getElementById(`saldo-${areaKey}-total`);
+    if(totalEl){
+      totalEl.textContent = fmtBRL(totalSaldo);
+      totalEl.classList.toggle("neg", totalSaldo<0);
+      totalEl.classList.toggle("pos-dark", totalSaldo>=0);
+    }
+  }
+
+  function updateFlatRows(areaKey, type, rows){
+    rows.forEach(row=>{
+      const el = document.getElementById(`total-${areaKey}-${type}-${row.id}`);
+      if(el) el.textContent = fmtBRL(rowTotal(row));
+    });
+  }
+
+  function updateSectionSubtotal(areaKey, type, rows){
+    const cols = sectionColTotals(rows);
+    for(let i=0;i<MONTHS.length;i++){
+      const el = document.getElementById(`subtotal-${areaKey}-${type}-m${i}`);
+      if(el) el.textContent = fmtBRL(cols[i]);
+    }
+    const totalEl = document.getElementById(`subtotal-${areaKey}-${type}-total`);
+    if(totalEl) totalEl.textContent = fmtBRL(cols.reduce((a,b)=>a+b,0));
+  }
+
+  function addRow(areaKey, type){
+    state.areas[areaKey][type].push({id:uid(), nome:"Nova categoria", valores:Array(MONTHS.length).fill(0)});
+    saveArea(areaKey);
+    renderAll();
+  }
+  function removeRow(areaKey, type, rowId){
+    const arr = state.areas[areaKey][type];
+    const idx = arr.findIndex(r=>r.id===rowId);
+    if(idx>-1) arr.splice(idx,1);
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  // ---------- categorias com itens (qualquer área com despesas agrupadas) ----------
+  function addGroupPf(areaKey){
+    state.areas[areaKey].despesas.push({id:uid(), nome:"Nova categoria", items:[{id:uid(), nome:"Novo item", valores:Array(MONTHS.length).fill(0)}]});
+    saveArea(areaKey);
+    renderAll();
+  }
+  function removeGroupPf(areaKey, groupId){
+    const arr = state.areas[areaKey].despesas;
+    const idx = arr.findIndex(g=>g.id===groupId);
+    if(idx>-1) arr.splice(idx,1);
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  // ---------- reordenação: linhas, categorias e abas ----------
+  function moverArrayItem(arr, index, direcao){
+    const alvo = index + direcao;
+    if(alvo < 0 || alvo >= arr.length) return false;
+    const tmp = arr[index];
+    arr[index] = arr[alvo];
+    arr[alvo] = tmp;
+    return true;
+  }
+
+  function moverLinha(areaKey, type, rowId, direcao){
+    const arr = state.areas[areaKey][type];
+    const idx = arr.findIndex(r=>r.id===rowId);
+    if(idx < 0) return;
+    if(moverArrayItem(arr, idx, direcao)){
+      saveArea(areaKey);
+      renderAll();
+    }
+  }
+
+  function moverGrupo(areaKey, groupId, direcao){
+    const arr = state.areas[areaKey].despesas;
+    const idx = arr.findIndex(g=>g.id===groupId);
+    if(idx < 0) return;
+    if(moverArrayItem(arr, idx, direcao)){
+      saveArea(areaKey);
+      renderAll();
+    }
+  }
+
+  function moverItemGrupo(areaKey, groupId, itemId, direcao){
+    const group = state.areas[areaKey].despesas.find(g=>g.id===groupId);
+    if(!group) return;
+    const idx = group.items.findIndex(it=>it.id===itemId);
+    if(idx < 0) return;
+    if(moverArrayItem(group.items, idx, direcao)){
+      saveArea(areaKey);
+      renderAll();
+    }
+  }
+
+  function moverItemParaCategoria(areaKey, groupOrigemId, itemId, groupDestinoId){
+    const despesas = state.areas[areaKey].despesas;
+    const origem = despesas.find(g=>g.id===groupOrigemId);
+    const destino = despesas.find(g=>g.id===groupDestinoId);
+    if(!origem || !destino) return;
+    const idx = origem.items.findIndex(it=>it.id===itemId);
+    if(idx < 0) return;
+    const [item] = origem.items.splice(idx, 1);
+    destino.items.push(item);
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  // ---------- ordem personalizada: listas Pago / Não pago ----------
+  const STATUS_ORDEM_KEY = "livro-caixa:statusOrdem";
+  function getOrdemStatus(tipo){
+    if(!state.ordemStatus) state.ordemStatus = { pago: [], "nao-pago": [] };
+    return state.ordemStatus[tipo] || [];
+  }
+
+  function ordenarComOrdem(itens, tipo){
+    const ordem = getOrdemStatus(tipo);
+    const idxMap = new Map(ordem.map((id,i)=>[id,i]));
+    return itens.slice().sort((a,b)=>{
+      const ai = idxMap.has(a.item.id) ? idxMap.get(a.item.id) : Infinity;
+      const bi = idxMap.has(b.item.id) ? idxMap.get(b.item.id) : Infinity;
+      if(ai !== bi) return ai - bi;
+      return b.valor - a.valor; // itens ainda sem ordem definida: maior valor primeiro
+    });
+  }
+
+  function moverItemStatus(tipo, itensOrdenados, itemId, direcao){
+    const ids = itensOrdenados.map(x=>x.item.id);
+    const idx = ids.indexOf(itemId);
+    if(idx < 0) return;
+    if(moverArrayItem(ids, idx, direcao)){
+      if(!state.ordemStatus) state.ordemStatus = { pago: [], "nao-pago": [] };
+      state.ordemStatus[tipo] = ids;
+      storageSet(STATUS_ORDEM_KEY, JSON.stringify(state.ordemStatus));
+      renderAll();
+    }
+  }
+
+  async function carregarOrdemStatus(){
+    const raw = await storageGet(STATUS_ORDEM_KEY);
+    if(raw){
+      try{
+        const v = JSON.parse(raw);
+        state.ordemStatus = Object.assign({ pago: [], "nao-pago": [] }, v);
+      }catch(e){ /* mantém padrão */ }
+    }
+  }
+
+  // ---------- ordem e colapso das seções Pago / Não pago ----------
+  const SECAO_ORDEM_KEY = "livro-caixa:statusSecaoOrdem";
+  function getOrdemSecoesStatus(){
+    if(!state.secaoOrdem || !Array.isArray(state.secaoOrdem)) state.secaoOrdem = ["nao-pago","pago"];
+    return state.secaoOrdem;
+  }
+  function moverSecaoStatus(tipo, direcao){
+    const ordem = getOrdemSecoesStatus();
+    const idx = ordem.indexOf(tipo);
+    if(idx < 0) return;
+    if(moverArrayItem(ordem, idx, direcao)){
+      storageSet(SECAO_ORDEM_KEY, JSON.stringify(ordem));
+      renderAll();
+    }
+  }
+  async function carregarOrdemSecoesStatus(){
+    const raw = await storageGet(SECAO_ORDEM_KEY);
+    if(raw){
+      try{
+        const v = JSON.parse(raw);
+        if(Array.isArray(v)) state.secaoOrdem = v;
+      }catch(e){ /* mantém padrão */ }
+    }
+  }
+
+  const SECAO_COLAPSO_KEY = "livro-caixa:statusSecaoColapso";
+  function getColapsoStatus(tipo){
+    if(!state.secaoColapso) state.secaoColapso = { pago:false, "nao-pago":false };
+    return !!state.secaoColapso[tipo];
+  }
+  function alternarColapsoStatus(tipo){
+    if(!state.secaoColapso) state.secaoColapso = { pago:false, "nao-pago":false };
+    state.secaoColapso[tipo] = !state.secaoColapso[tipo];
+    storageSet(SECAO_COLAPSO_KEY, JSON.stringify(state.secaoColapso));
+    renderAll();
+  }
+  async function carregarColapsoStatus(){
+    const raw = await storageGet(SECAO_COLAPSO_KEY);
+    if(raw){
+      try{
+        const v = JSON.parse(raw);
+        state.secaoColapso = Object.assign({ pago:false, "nao-pago":false }, v);
+      }catch(e){ /* mantém padrão */ }
+    }
+  }
+
+  function addItemPf(areaKey, groupId){
+    const group = state.areas[areaKey].despesas.find(g=>g.id===groupId);
+    if(!group) return;
+    group.items.push({id:uid(), nome:"Novo item", valores:Array(MONTHS.length).fill(0)});
+    saveArea(areaKey);
+    renderAll();
+  }
+  function removeItemPf(areaKey, groupId, itemId){
+    const group = state.areas[areaKey].despesas.find(g=>g.id===groupId);
+    if(!group) return;
+    const idx = group.items.findIndex(it=>it.id===itemId);
+    if(idx>-1) group.items.splice(idx,1);
+    saveArea(areaKey);
+    renderAll();
+  }
+
+  // ---------- rendering: resumo ----------
+  function renderResumo(){
+    const wrap = document.createElement("div");
+
+    const heading = document.createElement("div");
+    heading.className = "area-heading";
+    heading.innerHTML = `<h2>Resumo Geral${state.mesFiltro==="todos" ? "" : " · " + MONTHS[state.mesFiltro]}</h2>`;
+    wrap.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "resumo-grid";
+
+    const cards = [
+      {key:"pf", label:"Pessoa Física", color:"var(--forest)"},
+      {key:"agencia", label:"PJ · Agência", color:"var(--gold)"},
+      {key:"esposa", label:"PJ · Empresa da Esposa", color:"var(--wine)"}
+    ];
+
+    let totalReceitas=0, totalDespesas=0;
+    let pjReceitas=0, pjDespesas=0;
+
+    cards.forEach(c=>{
+      const a = areaAnnual(c.key);
+      totalReceitas += a.receitas;
+      totalDespesas += a.despesas;
+      if(c.key!=="pf"){ pjReceitas += a.receitas; pjDespesas += a.despesas; }
+      const saldo = a.receitas - a.despesas;
+      const card = document.createElement("div");
+      card.className = "resumo-card";
+      card.innerHTML = `
+        <div class="eyebrow"><span class="sw" style="background:${c.color}"></span>${c.label}</div>
+        <div class="big" style="color:${saldo<0 ? '#7A3B3B':'#14213D'}">R$ ${fmtBRL(saldo)}</div>
+        <div class="sub-line"><span>Receitas</span><span>R$ ${fmtBRL(a.receitas)}</span></div>
+        <div class="sub-line"><span>Despesas</span><span>R$ ${fmtBRL(a.despesas)}</span></div>
+      `;
+      grid.appendChild(card);
+    });
+
+    wrap.appendChild(grid);
+
+    const pjCard = document.createElement("div");
+    pjCard.className = "resumo-card resumo-section-sep";
+    pjCard.style.marginBottom = "22px";
+    const pjSaldo = pjReceitas - pjDespesas;
+    pjCard.innerHTML = `
+      <div class="eyebrow"><span class="sw" style="background:var(--ink)"></span>Subtotal PJ (Agência + Empresa da Esposa)</div>
+      <div class="big" style="color:${pjSaldo<0 ? '#7A3B3B':'#14213D'}">R$ ${fmtBRL(pjSaldo)}</div>
+      <div class="sub-line"><span>Receitas</span><span>R$ ${fmtBRL(pjReceitas)}</span></div>
+      <div class="sub-line"><span>Despesas</span><span>R$ ${fmtBRL(pjDespesas)}</span></div>
+    `;
+    wrap.appendChild(pjCard);
+
+    const totalSaldo = totalReceitas - totalDespesas;
+    const banner = document.createElement("div");
+    banner.className = "total-banner resumo-section-sep";
+    banner.innerHTML = `
+      <div class="label">Total ${state.mesFiltro==="todos" ? "geral" : "de " + MONTHS[state.mesFiltro]} · Pessoa Física + PJ</div>
+      <div class="figs">
+        <div><span>Receitas</span><b>R$ ${fmtBRL(totalReceitas)}</b></div>
+        <div><span>Despesas</span><b>R$ ${fmtBRL(totalDespesas)}</b></div>
+        <div><span>Saldo</span><b style="color:${totalSaldo<0 ? '#E7A9A0':'#BEE0D2'}">R$ ${fmtBRL(totalSaldo)}</b></div>
+      </div>
+    `;
+    wrap.appendChild(banner);
+
+    const legendRow = document.createElement("div");
+    legendRow.className = "legend";
+    legendRow.innerHTML = `Estes números somam automaticamente os valores digitados nas abas <b>Pessoa Física</b>, <b>PJ · Agência</b> e <b>PJ · Empresa da Esposa</b>. Edite qualquer valor nas outras abas e volte aqui — o resumo já estará atualizado.`;
+    wrap.appendChild(legendRow);
+
+    return wrap;
+  }
+
+  // ---------- coleta de despesas de todas as áreas ----------
+  function valorParaFiltro(valores){
+    if(state.mesFiltro === "todos") return valores.reduce((a,b)=>a+b,0);
+    return valores[state.mesFiltro] || 0;
+  }
+
+  // ---------- status de pagamento por mês ----------
+  function getMesReferenciaPago(){
+    // quando "Ver" está em Todos os meses, usa Julho como referência (primeiro mês)
+    return state.mesFiltro === "todos" ? 0 : state.mesFiltro;
+  }
+  function isPagoItem(item, mesIndex){
+    const mes = mesIndex !== undefined ? mesIndex : getMesReferenciaPago();
+    if(item.pagoPorMes) return !!item.pagoPorMes[mes];
+    return !!item.pago; // compatibilidade com itens ainda não migrados
+  }
+  function setPagoItem(item, mesIndex, valor){
+    if(!item.pagoPorMes) item.pagoPorMes = Array(MONTHS.length).fill(!!item.pago);
+    item.pagoPorMes[mesIndex] = valor;
+    delete item.pago;
+  }
+
+  function coletarTodasDespesas(){
+    const areas = ["pf","agencia","esposa"];
+    const resultado = [];
+    areas.forEach(areaKey=>{
+      const data = state.areas[areaKey];
+      if(!data) return;
+      const areaLabel = AREA_DEFS[areaKey].label;
+      if(isGrouped(data.despesas)){
+        data.despesas.forEach(group=>{
+          group.items.forEach(item=>{
+            if(item.ativo === false) return;
+            const valor = valorParaFiltro(item.valores);
+            if(!valor) return;
+            resultado.push({areaKey, areaLabel, categoria: group.nome, item, valor});
+          });
+        });
+      } else {
+        data.despesas.forEach(row=>{
+          if(row.ativo === false) return;
+          const valor = valorParaFiltro(row.valores);
+          if(!valor) return;
+          resultado.push({areaKey, areaLabel, categoria: null, item: row, valor});
+        });
+      }
+    });
+    return resultado;
+  }
+
+  function resumoPagamentoCards(areaKey){
+    const todos = coletarTodasDespesas().filter(x=>x.areaKey===areaKey);
+    const pagos = todos.filter(x=>isPagoItem(x.item));
+    const naoPagos = todos.filter(x=>!isPagoItem(x.item));
+    const totalPago = pagos.reduce((a,x)=>a+x.valor,0);
+    const totalNaoPago = naoPagos.reduce((a,x)=>a+x.valor,0);
+    const total = totalPago + totalNaoPago;
+    const pct = total ? Math.round((totalPago/total)*100) : 0;
+
+    const grid = document.createElement("div");
+    grid.className = "resumo-grid pagamento-mini-grid";
+    grid.innerHTML = `
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--forest)"></span>Pago</div>
+        <div class="big" style="color:#14213D">R$ ${fmtBRL(totalPago)}</div>
+        <div class="sub-line"><span>${pagos.length} conta${pagos.length===1?"":"s"}</span><span>${pct}%</span></div>
+      </div>
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--wine)"></span>Não pago</div>
+        <div class="big" style="color:#7A3B3B">R$ ${fmtBRL(totalNaoPago)}</div>
+        <div class="sub-line"><span>${naoPagos.length} conta${naoPagos.length===1?"":"s"}</span><span>${100-pct}%</span></div>
+      </div>
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--ink)"></span>Diferença a pagar</div>
+        <div class="big" style="color:#14213D">R$ ${fmtBRL(totalNaoPago)}</div>
+        <div class="sub-line"><span>Total despesas</span><span>R$ ${fmtBRL(total)}</span></div>
+      </div>
+    `;
+    return grid;
+  }
+
+  function listasPagamentoArea(areaKey){
+    const wrap = document.createElement("div");
+    const todos = coletarTodasDespesas().filter(x=>x.areaKey===areaKey);
+    const pagos = ordenarComOrdem(todos.filter(x=>isPagoItem(x.item)), "pago");
+    const naoPagos = ordenarComOrdem(todos.filter(x=>!isPagoItem(x.item)), "nao-pago");
+    const listas = { "nao-pago": [naoPagos, "Não pago — falta quitar"], "pago": [pagos, "Pago"] };
+    getOrdemSecoesStatus().forEach(tipo=>{
+      const [itens, titulo] = listas[tipo];
+      wrap.appendChild(listaStatusPagamento(titulo, itens, tipo));
+    });
+    return wrap;
+  }
+
+  // ---------- rendering: Pago / Não Pago ----------
+  function renderStatusPagamento(){
+    const wrap = document.createElement("div");
+
+    const heading = document.createElement("div");
+    heading.className = "area-heading";
+    heading.innerHTML = `<h2>Pago / Não Pago${state.mesFiltro==="todos" ? "" : " · " + MONTHS[state.mesFiltro]}</h2>`;
+    wrap.appendChild(heading);
+
+    const todas = coletarTodasDespesas();
+    const pagos = ordenarComOrdem(todas.filter(x=>isPagoItem(x.item)), "pago");
+    const naoPagos = ordenarComOrdem(todas.filter(x=>!isPagoItem(x.item)), "nao-pago");
+    const totalPago = pagos.reduce((a,x)=>a+x.valor,0);
+    const totalNaoPago = naoPagos.reduce((a,x)=>a+x.valor,0);
+    const totalGeral = totalPago + totalNaoPago;
+    const pct = totalGeral ? Math.round((totalPago/totalGeral)*100) : 0;
+
+    const grid = document.createElement("div");
+    grid.className = "resumo-grid";
+    grid.innerHTML = `
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--forest)"></span>Pago</div>
+        <div class="big" style="color:#14213D">R$ ${fmtBRL(totalPago)}</div>
+        <div class="sub-line"><span>${pagos.length} conta${pagos.length===1?"":"s"}</span><span>${pct}% do total</span></div>
+      </div>
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--wine)"></span>Não pago</div>
+        <div class="big" style="color:#7A3B3B">R$ ${fmtBRL(totalNaoPago)}</div>
+        <div class="sub-line"><span>${naoPagos.length} conta${naoPagos.length===1?"":"s"}</span><span>${100-pct}% do total</span></div>
+      </div>
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--ink)"></span>Total das despesas</div>
+        <div class="big" style="color:#14213D">R$ ${fmtBRL(totalGeral)}</div>
+        <div class="sub-line"><span>Pago + Não pago</span><span></span></div>
+      </div>
+    `;
+    wrap.appendChild(grid);
+
+    const banner = document.createElement("div");
+    banner.className = "total-banner resumo-section-sep";
+    banner.innerHTML = `
+      <div class="label">Diferença · falta pagar</div>
+      <div class="figs">
+        <div><span>Não pago</span><b style="color:#E7A9A0">R$ ${fmtBRL(totalNaoPago)}</b></div>
+        <div><span>Já pago</span><b style="color:#BEE0D2">R$ ${fmtBRL(totalPago)}</b></div>
+      </div>
+    `;
+    wrap.appendChild(banner);
+
+    const listas = { "nao-pago": [naoPagos, "Não pago — falta quitar"], "pago": [pagos, "Pago"] };
+    getOrdemSecoesStatus().forEach(tipo=>{
+      const [itens, titulo] = listas[tipo];
+      wrap.appendChild(listaStatusPagamento(titulo, itens, tipo));
+    });
+
+    const legendRow = document.createElement("div");
+    legendRow.className = "legend";
+    legendRow.innerHTML = `Esta aba reúne todas as despesas ativas de <b>Pessoa Física</b>, <b>PJ · Agência</b> e <b>PJ · Empresa da Esposa</b>, separadas pelo selo Pago/Não pago de cada uma. Clique no selo de qualquer item na lista para atualizar o status na hora. Use o seletor "Ver" no topo para filtrar por um mês específico.`;
+    wrap.appendChild(legendRow);
+
+    return wrap;
+  }
+
+  // ---------- Receitas · Funil de lucro (várias pessoas) ----------
+  const REGIMES_TRIBUTARIOS = {
+    presumido: {
+      campos: [
+        { key: "irpjCsll", label: "IRPJ / CSLL (%)" },
+        { key: "pisCofins", label: "PIS / COFINS (%)" }
+      ],
+      padrao: { irpjCsll: 7.68, pisCofins: 3.65 }
+    },
+    simples: {
+      campos: [
+        { key: "das", label: "DAS · Simples Nacional (%)" }
+      ],
+      padrao: { das: 6.0 }
+    }
+  };
+
+  const FUNIS_CONFIG = {
+    funilReceitas: {
+      areaKey: "esposa",
+      configKey: "livro-caixa:funilImpostos",
+      pessoaLabel: "PJ · Empresa da Esposa",
+      titulo: "Receitas Quel",
+      regime: "presumido"
+    },
+    funilReceitasJhonny: {
+      areaKey: "agencia",
+      configKey: "livro-caixa:funilImpostosJhonny",
+      pessoaLabel: "PJ · Agência",
+      titulo: "Receitas Jhonny",
+      regime: "simples"
+    }
+  };
+
+  async function carregarFunilImpostos(){
+    if(!state.funilImpostosPorAba) state.funilImpostosPorAba = {};
+    for(const tabKey of Object.keys(FUNIS_CONFIG)){
+      const cfg = FUNIS_CONFIG[tabKey];
+      const padrao = REGIMES_TRIBUTARIOS[cfg.regime].padrao;
+      const raw = await storageGet(cfg.configKey);
+      if(raw){
+        try{ state.funilImpostosPorAba[tabKey] = Object.assign({}, padrao, JSON.parse(raw)); }
+        catch(e){ state.funilImpostosPorAba[tabKey] = Object.assign({}, padrao); }
+      } else {
+        state.funilImpostosPorAba[tabKey] = Object.assign({}, padrao);
+      }
+    }
+  }
+
+  function salvarFunilImpostos(tabKey){
+    storageSet(FUNIS_CONFIG[tabKey].configKey, JSON.stringify(state.funilImpostosPorAba[tabKey]));
+  }
+
+  function renderReceitasEditavel(areaKey){
+    const data = state.areas[areaKey];
+    const outerWrap = document.createElement("div");
+    outerWrap.style.marginBottom = "22px";
+
+    const subHeading = document.createElement("div");
+    subHeading.style.cssText = "font-family:var(--font-body);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-dim);margin-bottom:8px;";
+    subHeading.textContent = "Receitas (editável)";
+    outerWrap.appendChild(subHeading);
+
+    // monta uma linha simples por (receita, mês) com valor diferente de zero,
+    // respeitando o filtro de mês selecionado no "Ver"
+    const linhas = [];
+    data.receitas.forEach(row=>{
+      row.valores.forEach((v,i)=>{
+        if(!v) return;
+        if(state.mesFiltro !== "todos" && state.mesFiltro !== i) return;
+        linhas.push({row, mes:i});
+      });
+    });
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.padding = "6px 4px";
+
+    if(linhas.length === 0){
+      const vazio = document.createElement("div");
+      vazio.className = "legend";
+      vazio.textContent = state.mesFiltro === "todos"
+        ? "Nenhuma receita lançada ainda."
+        : `Nenhuma receita em ${MONTHS[state.mesFiltro]}. Troque o "Ver" para conferir outros meses.`;
+      card.appendChild(vazio);
+    }
+
+    linhas.forEach(({row, mes})=>{
+      const linha = document.createElement("div");
+      linha.className = "status-item-row";
+
+      const info = document.createElement("div");
+      info.className = "status-item-info";
+      const nomeInput = document.createElement("input");
+      nomeInput.className = "name-input";
+      nomeInput.style.fontWeight = "600";
+      nomeInput.value = row.nome;
+      nomeInput.addEventListener("change", (e)=>{
+        row.nome = e.target.value;
+        saveArea(areaKey);
+      });
+      const areaLinha = document.createElement("div");
+      areaLinha.className = "status-item-area";
+      areaLinha.textContent = MONTHS[mes];
+      info.appendChild(nomeInput);
+      info.appendChild(areaLinha);
+
+      const valorInput = document.createElement("input");
+      valorInput.className = "val-input";
+      valorInput.type = "text";
+      valorInput.inputMode = "decimal";
+      valorInput.autocomplete = "off";
+      valorInput.style.width = "110px";
+      valorInput.style.textAlign = "right";
+      valorInput.value = fmtBRL(row.valores[mes]);
+      valorInput.addEventListener("focus", (e)=> e.target.select());
+      valorInput.addEventListener("change", (e)=>{
+        const val = parseInput(e.target.value);
+        row.valores[mes] = val;
+        e.target.value = fmtBRL(val);
+        saveArea(areaKey);
+        renderAll();
+      });
+
+      const mesSelect = document.createElement("select");
+      mesSelect.style.cssText = "font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);";
+      MONTHS.forEach((m,i)=>{
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = m;
+        if(i === mes) opt.selected = true;
+        mesSelect.appendChild(opt);
+      });
+      mesSelect.title = "Mudar o mês desta receita";
+      mesSelect.addEventListener("change", (e)=>{
+        const novoMes = parseInt(e.target.value, 10);
+        const valorAtual = row.valores[mes];
+        row.valores[mes] = 0;
+        row.valores[novoMes] = row.valores[novoMes] + valorAtual;
+        saveArea(areaKey);
+        renderAll();
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const delBtn = document.createElement("button");
+      delBtn.className = "row-del";
+      delBtn.innerHTML = "&times;";
+      delBtn.title = "Remover esta receita";
+      delBtn.onclick = () => {
+        row.valores[mes] = 0;
+        saveArea(areaKey);
+        renderAll();
+      };
+      actions.appendChild(mesSelect);
+      actions.appendChild(valorInput);
+      actions.appendChild(delBtn);
+
+      linha.appendChild(info);
+      linha.appendChild(actions);
+      card.appendChild(linha);
+    });
+
+    outerWrap.appendChild(card);
+
+    const totalGeral = linhas.reduce((a,l)=>a + l.row.valores[l.mes], 0);
+    const totalLinha = document.createElement("div");
+    totalLinha.className = "status-item-row";
+    totalLinha.style.fontWeight = "700";
+    totalLinha.innerHTML = `<div>TOTAL DAS RECEITAS</div><div class="status-item-valor">R$ ${fmtBRL(totalGeral)}</div>`;
+    outerWrap.appendChild(totalLinha);
+
+    // formulário de nova receita (nome + mês + valor)
+    const novaForm = document.createElement("div");
+    novaForm.className = "parcela-form";
+    novaForm.style.marginTop = "14px";
+    novaForm.innerHTML = `
+      <label>
+        <span>Nome da receita</span>
+        <input type="text" id="nova-receita-nome-${areaKey}" placeholder="Ex: Nivea">
+      </label>
+      <label>
+        <span>Mês</span>
+        <select id="nova-receita-mes-${areaKey}">
+          ${MONTHS.map((m,i)=>`<option value="${i}" ${state.mesFiltro===i ? "selected":""}>${m}</option>`).join("")}
+        </select>
+      </label>
+      <label>
+        <span>Valor</span>
+        <input type="text" inputmode="decimal" id="nova-receita-valor-${areaKey}" placeholder="0,00">
+      </label>
+    `;
+    const addBtn = document.createElement("button");
+    addBtn.className = "parcela-apply-btn";
+    addBtn.textContent = "+ adicionar receita";
+    addBtn.onclick = () => {
+      const nomeEl = document.getElementById(`nova-receita-nome-${areaKey}`);
+      const mesEl = document.getElementById(`nova-receita-mes-${areaKey}`);
+      const valorEl = document.getElementById(`nova-receita-valor-${areaKey}`);
+      const nome = nomeEl.value.trim();
+      const mes = parseInt(mesEl.value, 10);
+      const valor = parseInput(valorEl.value);
+      if(!nome || !valor){
+        alert("Preencha o nome e o valor da receita.");
+        return;
+      }
+      const valores = Array(MONTHS.length).fill(0);
+      valores[mes] = valor;
+      data.receitas.push({id:uid(), nome, valores});
+      saveArea(areaKey);
+      renderAll();
+    };
+    novaForm.appendChild(addBtn);
+    outerWrap.appendChild(novaForm);
+
+    return outerWrap;
+  }
+
+  function renderFunilReceitas(tabKey){
+    const cfg = FUNIS_CONFIG[tabKey];
+    const areaKey = cfg.areaKey;
+    const wrap = document.createElement("div");
+    if(!state.funilImpostosPorAba) state.funilImpostosPorAba = {};
+    if(!state.funilImpostosPorAba[tabKey]) state.funilImpostosPorAba[tabKey] = Object.assign({}, REGIMES_TRIBUTARIOS[cfg.regime].padrao);
+    const funilImpostos = state.funilImpostosPorAba[tabKey];
+
+    const heading = document.createElement("div");
+    heading.className = "area-heading";
+    heading.innerHTML = `<h2>${cfg.titulo} — Funil de Lucro${state.mesFiltro==="todos" ? "" : " · " + MONTHS[state.mesFiltro]}</h2>`;
+    wrap.appendChild(heading);
+
+    if(state.mesFiltro !== "todos"){
+      const filtroAviso = document.createElement("div");
+      filtroAviso.className = "filtro-mes-aviso";
+      filtroAviso.innerHTML = `<span class="sdot"></span>Mostrando somente <b>${MONTHS[state.mesFiltro]}</b> — qualquer valor digitado agora vai para este mês. Troque em "Ver", no topo, para ver ou editar outro mês.`;
+      wrap.appendChild(filtroAviso);
+    }
+
+    const legendTop = document.createElement("div");
+    legendTop.className = "legend";
+    legendTop.style.marginBottom = "18px";
+    legendTop.innerHTML = `Calculado a partir das receitas de <b>${cfg.pessoaLabel}</b>. As porcentagens abaixo são editáveis.`;
+    wrap.appendChild(legendTop);
+
+    wrap.appendChild(renderReceitasEditavel(areaKey));
+
+    const regime = REGIMES_TRIBUTARIOS[cfg.regime];
+
+    // porcentagens editáveis (uma por campo do regime tributário desta aba)
+    const configWrap = document.createElement("div");
+    configWrap.className = "card";
+    configWrap.style.padding = "16px 18px";
+    configWrap.style.marginBottom = "22px";
+    const formInner = document.createElement("div");
+    formInner.className = "parcela-form";
+    regime.campos.forEach(campo=>{
+      const label = document.createElement("label");
+      const span = document.createElement("span");
+      span.textContent = campo.label;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.id = `funil-${campo.key}-${tabKey}`;
+      input.value = String(funilImpostos[campo.key]).replace('.',',');
+      label.appendChild(span);
+      label.appendChild(input);
+      formInner.appendChild(label);
+    });
+    configWrap.appendChild(formInner);
+    wrap.appendChild(configWrap);
+
+    const brutoTotal = state.mesFiltro === "todos"
+      ? sectionTotal(state.areas[areaKey].receitas)
+      : sectionColTotals(state.areas[areaKey].receitas)[state.mesFiltro] || 0;
+
+    // calcula cada etapa de desconto dinamicamente
+    let acumulado = brutoTotal;
+    const etapas = regime.campos.map(campo=>{
+      const pct = funilImpostos[campo.key];
+      const valor = brutoTotal * (pct/100);
+      acumulado -= valor;
+      return { label: campo.label.replace(" (%)",""), pct, valor, restanteApos: acumulado };
+    });
+    const totalImpostos = etapas.reduce((a,e)=>a+e.valor, 0);
+    const totalPct = etapas.reduce((a,e)=>a+e.pct, 0);
+    const lucroLiquido = brutoTotal - totalImpostos;
+    const pctLiquido = brutoTotal ? (lucroLiquido/brutoTotal)*100 : 0;
+
+    const funil = document.createElement("div");
+    funil.className = "funil-wrap";
+    let funilHtml = `
+      <div class="funil-etapa funil-bruto" style="width:100%">
+        <div class="funil-etapa-label">Lucro Bruto</div>
+        <div class="funil-etapa-valor">R$ ${fmtBRL(brutoTotal)}</div>
+      </div>
+    `;
+    etapas.forEach((etapa, idx)=>{
+      const pctRestante = brutoTotal ? (etapa.restanteApos/brutoTotal)*100 : 100;
+      const ehUltima = idx === etapas.length - 1;
+      funilHtml += `
+        <div class="funil-desconto">↓ &minus; R$ ${fmtBRL(etapa.valor)} · ${etapa.label} (${String(etapa.pct).replace('.',',')}%)</div>
+        <div class="funil-etapa ${ehUltima ? "funil-liquido" : "funil-meio"}" style="width:${Math.max(pctRestante,8)}%">
+          <div class="funil-etapa-label">${ehUltima ? "Lucro Líquido" : "Restante"}</div>
+          <div class="funil-etapa-valor">R$ ${fmtBRL(etapa.restanteApos)}</div>
+        </div>
+      `;
+    });
+    funil.innerHTML = funilHtml;
+    wrap.appendChild(funil);
+
+    const grid = document.createElement("div");
+    grid.className = "resumo-grid resumo-section-sep";
+    grid.innerHTML = `
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--ink)"></span>Lucro Bruto</div>
+        <div class="big">R$ ${fmtBRL(brutoTotal)}</div>
+        <div class="sub-line"><span>100%</span><span></span></div>
+      </div>
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--wine)"></span>Total de impostos</div>
+        <div class="big" style="color:#7A3B3B">R$ ${fmtBRL(totalImpostos)}</div>
+        <div class="sub-line"><span>${totalPct.toFixed(2).replace('.',',')}%</span><span></span></div>
+      </div>
+      <div class="resumo-card">
+        <div class="eyebrow"><span class="sw" style="background:var(--forest)"></span>Lucro Líquido</div>
+        <div class="big" style="color:#2F5D50">R$ ${fmtBRL(lucroLiquido)}</div>
+        <div class="sub-line"><span>${pctLiquido.toFixed(2).replace('.',',')}%</span><span></span></div>
+      </div>
+    `;
+    wrap.appendChild(grid);
+
+    const salvarPercentuais = () => {
+      const novoValor = {};
+      regime.campos.forEach(campo=>{
+        novoValor[campo.key] = parseInput(document.getElementById(`funil-${campo.key}-${tabKey}`).value);
+      });
+      state.funilImpostosPorAba[tabKey] = novoValor;
+      salvarFunilImpostos(tabKey);
+      renderAll();
+    };
+    setTimeout(()=>{
+      regime.campos.forEach(campo=>{
+        const el = document.getElementById(`funil-${campo.key}-${tabKey}`);
+        if(el) el.addEventListener("change", salvarPercentuais);
+      });
+    }, 0);
+
+    return wrap;
+  }
+
+  function listaStatusPagamento(titulo, itens, tipo){
+    const section = document.createElement("div");
+    section.className = "resumo-section-sep";
+    section.style.marginBottom = "22px";
+
+    const colapsado = getColapsoStatus(tipo);
+
+    const h = document.createElement("div");
+    h.className = "area-heading status-section-heading";
+    h.style.marginBottom = "10px";
+
+    const tituloWrap = document.createElement("div");
+    tituloWrap.className = "status-section-title-wrap";
+
+    const secaoMoveUp = document.createElement("button");
+    secaoMoveUp.type = "button";
+    secaoMoveUp.className = "row-move";
+    secaoMoveUp.innerHTML = "&uarr;";
+    secaoMoveUp.title = "Mover seção para cima";
+    secaoMoveUp.onclick = () => moverSecaoStatus(tipo, -1);
+
+    const secaoMoveDown = document.createElement("button");
+    secaoMoveDown.type = "button";
+    secaoMoveDown.className = "row-move";
+    secaoMoveDown.innerHTML = "&darr;";
+    secaoMoveDown.title = "Mover seção para baixo";
+    secaoMoveDown.onclick = () => moverSecaoStatus(tipo, 1);
+
+    const colapsarBtn = document.createElement("button");
+    colapsarBtn.type = "button";
+    colapsarBtn.className = "row-move status-collapse-btn";
+    colapsarBtn.innerHTML = colapsado ? "&#9656;" : "&#9662;";
+    colapsarBtn.title = colapsado ? "Expandir" : "Recolher";
+    colapsarBtn.onclick = () => alternarColapsoStatus(tipo);
+
+    const h2 = document.createElement("h2");
+    h2.style.fontSize = "17px";
+    h2.textContent = titulo;
+
+    const contagem = document.createElement("span");
+    contagem.className = "save-indicator show";
+    contagem.style.cssText = "opacity:1;position:static;color:var(--text-dim)";
+    contagem.textContent = `${itens.length} item${itens.length===1?"":"s"}`;
+
+    tituloWrap.appendChild(secaoMoveUp);
+    tituloWrap.appendChild(secaoMoveDown);
+    tituloWrap.appendChild(colapsarBtn);
+    tituloWrap.appendChild(h2);
+    h.appendChild(tituloWrap);
+    h.appendChild(contagem);
+    section.appendChild(h);
+
+    if(colapsado) return section;
+
+    if(itens.length === 0){
+      const vazio = document.createElement("div");
+      vazio.className = "legend";
+      vazio.textContent = "Nada por aqui.";
+      section.appendChild(vazio);
+      return section;
+    }
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.padding = "6px 4px";
+
+    itens.forEach((x, idx)=>{
+      const row = document.createElement("div");
+      row.className = "status-item-row";
+      const catTxt = x.categoria ? ` · ${x.categoria}` : "";
+      row.innerHTML = `
+        <div class="status-item-info">
+          <div class="status-item-nome">${x.item.nome}</div>
+          <div class="status-item-area">${x.areaLabel}${catTxt}</div>
+        </div>
+        <div class="status-item-valor">R$ ${fmtBRL(x.valor)}</div>
+      `;
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "row-move";
+      upBtn.innerHTML = "&uarr;";
+      upBtn.title = "Mover para cima";
+      upBtn.onclick = () => moverItemStatus(tipo, itens, x.item.id, -1);
+      const downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "row-move";
+      downBtn.innerHTML = "&darr;";
+      downBtn.title = "Mover para baixo";
+      downBtn.onclick = () => moverItemStatus(tipo, itens, x.item.id, 1);
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      const badge = document.createElement("button");
+      badge.type = "button";
+      const mesRefBadge = getMesReferenciaPago();
+      badge.className = "pago-badge " + (isPagoItem(x.item, mesRefBadge) ? "pago" : "nao-pago");
+      badge.textContent = (isPagoItem(x.item, mesRefBadge) ? "Pago" : "Não pago") + " · " + MONTHS[mesRefBadge];
+      badge.onclick = () => {
+        setPagoItem(x.item, mesRefBadge, !isPagoItem(x.item, mesRefBadge));
+        saveArea(x.areaKey);
+        renderAll();
+      };
+      actions.appendChild(badge);
+      row.appendChild(actions);
+      card.appendChild(row);
+    });
+
+    section.appendChild(card);
+    return section;
+  }
+
+  // ---------- main render ----------
+  function renderAll(){
+    renderTabs();
+    const main = document.getElementById("main");
+    main.innerHTML = "";
+    if(!state.loaded){
+      main.innerHTML = `<div class="legend">Carregando seus dados…</div>`;
+      return;
+    }
+    if(state.active === "resumo"){
+      main.appendChild(renderResumo());
+    } else if(state.active === "statusPagamento"){
+      main.appendChild(renderStatusPagamento());
+    } else if(FUNIS_CONFIG[state.active]){
+      main.appendChild(renderFunilReceitas(state.active));
+    } else {
+      main.appendChild(renderAreaSection(state.active));
+    }
+    aplicarMesFiltro();
+  }
+
+  function aplicarMesFiltro(){
+    for(let i=0;i<MONTHS.length;i++){
+      const oculto = state.mesFiltro !== "todos" && state.mesFiltro !== i;
+      document.querySelectorAll(`.mcol-${i}`).forEach(el=>{
+        el.classList.toggle("mcol-oculto", oculto);
+      });
+    }
+  }
+
+  function initMesFiltro(){
+    const select = document.getElementById("mes-filtro");
+    MONTHS.forEach((m,i)=>{
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = m;
+      select.appendChild(opt);
+    });
+    select.addEventListener("change", (e)=>{
+      const v = e.target.value;
+      state.mesFiltro = (v === "todos") ? "todos" : parseInt(v, 10);
+      storageSet(MES_FILTRO_KEY, JSON.stringify(state.mesFiltro));
+      renderAll();
+    });
+  }
+
+  const MES_FILTRO_KEY = "livro-caixa:mesFiltro";
+  async function carregarMesFiltro(){
+    const raw = await storageGet(MES_FILTRO_KEY);
+    if(raw !== null && raw !== undefined){
+      try{
+        const v = JSON.parse(raw);
+        state.mesFiltro = v;
+        const select = document.getElementById("mes-filtro");
+        if(select) select.value = v;
+      }catch(e){ /* mantém padrão */ }
+    }
+  }
+
+  const TAB_ORDER_KEY = "livro-caixa:tabOrder";
+  async function carregarTabOrder(){
+    const raw = await storageGet(TAB_ORDER_KEY);
+    if(raw){
+      try{
+        const v = JSON.parse(raw);
+        if(Array.isArray(v)) state.tabOrder = v;
+      }catch(e){ /* mantém padrão */ }
+    }
+  }
+
+  const CONFIG_KEY = "livro-caixa:config";
+  const CONFIG_PADRAO = {
+    spacer: 22,
+    border: 3,
+    color: "#14213d",
+    accent: "#b8912f",
+    bg: "#fbf7ef",
+    text: "#221f1a",
+    fontSize: 12.5,
+    rowPad: 8,
+    fontHeading: "'Fraunces',serif",
+    fontBody: "'Inter',sans-serif"
+  };
+
+  function aplicarConfig(cfg){
+    const root = document.documentElement.style;
+    root.setProperty("--cat-spacer-height", cfg.spacer + "px");
+    root.setProperty("--cat-border-width", cfg.border + "px");
+    root.setProperty("--cat-border-color", cfg.color);
+    root.setProperty("--gold", cfg.accent);
+    root.setProperty("--paper", cfg.bg);
+    root.setProperty("--text", cfg.text);
+    root.setProperty("--table-font-size", cfg.fontSize + "px");
+    root.setProperty("--row-padding-v", cfg.rowPad + "px");
+    root.setProperty("--font-heading", cfg.fontHeading);
+    root.setProperty("--font-body", cfg.fontBody);
+
+    const campos = {
+      "cfg-spacer": cfg.spacer, "cfg-border": cfg.border, "cfg-color": cfg.color,
+      "cfg-accent": cfg.accent, "cfg-bg": cfg.bg, "cfg-text": cfg.text,
+      "cfg-fontsize": cfg.fontSize, "cfg-rowpad": cfg.rowPad,
+      "cfg-font-heading": cfg.fontHeading, "cfg-font-body": cfg.fontBody
+    };
+    Object.keys(campos).forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.value = campos[id];
+    });
+    const valSpacer = document.getElementById("val-spacer");
+    const valBorder = document.getElementById("val-border");
+    const valFontsize = document.getElementById("val-fontsize");
+    const valRowpad = document.getElementById("val-rowpad");
+    if(valSpacer) valSpacer.textContent = cfg.spacer + "px";
+    if(valBorder) valBorder.textContent = cfg.border + "px";
+    if(valFontsize) valFontsize.textContent = cfg.fontSize + "px";
+    if(valRowpad) valRowpad.textContent = cfg.rowPad + "px";
+  }
+
+  async function carregarConfig(){
+    const raw = await storageGet(CONFIG_KEY);
+    let cfg = CONFIG_PADRAO;
+    if(raw){
+      try{ cfg = Object.assign({}, CONFIG_PADRAO, JSON.parse(raw)); }catch(e){ cfg = CONFIG_PADRAO; }
+    }
+    aplicarConfig(cfg);
+    return cfg;
+  }
+
+  function salvarConfigAtual(){
+    const cfg = {
+      spacer: parseInt(document.getElementById("cfg-spacer").value, 10),
+      border: parseInt(document.getElementById("cfg-border").value, 10),
+      color: document.getElementById("cfg-color").value,
+      accent: document.getElementById("cfg-accent").value,
+      bg: document.getElementById("cfg-bg").value,
+      text: document.getElementById("cfg-text").value,
+      fontSize: parseFloat(document.getElementById("cfg-fontsize").value),
+      rowPad: parseInt(document.getElementById("cfg-rowpad").value, 10),
+      fontHeading: document.getElementById("cfg-font-heading").value,
+      fontBody: document.getElementById("cfg-font-body").value
+    };
+    aplicarConfig(cfg);
+    storageSet(CONFIG_KEY, JSON.stringify(cfg));
+  }
+
+  function initPersonalizar(){
+    const overlay = document.getElementById("personalizar-overlay");
+    document.getElementById("btn-personalizar").addEventListener("click", ()=>{
+      overlay.style.display = "flex";
+    });
+    document.getElementById("personalizar-fechar").addEventListener("click", ()=>{
+      overlay.style.display = "none";
+    });
+    overlay.addEventListener("click", (e)=>{
+      if(e.target === overlay) overlay.style.display = "none";
+    });
+    [
+      "cfg-spacer","cfg-border","cfg-color",
+      "cfg-accent","cfg-bg","cfg-text",
+      "cfg-fontsize","cfg-rowpad",
+      "cfg-font-heading","cfg-font-body"
+    ].forEach(id=>{
+      document.getElementById(id).addEventListener("input", salvarConfigAtual);
+    });
+    document.getElementById("cfg-restaurar").addEventListener("click", ()=>{
+      aplicarConfig(CONFIG_PADRAO);
+      storageSet(CONFIG_KEY, JSON.stringify(CONFIG_PADRAO));
+    });
+  }
+
+  async function init(){
+    renderStatusBanner();
+    initPersonalizar();
+    initMesFiltro();
+    await carregarConfig();
+    await carregarMesFiltro();
+    await carregarTabOrder();
+    await carregarOrdemStatus();
+    await carregarFunilImpostos();
+    await carregarOrdemSecoesStatus();
+    await carregarColapsoStatus();
+    document.getElementById("btn-export").addEventListener("click", exportBackup);
+    document.getElementById("btn-desfazer").addEventListener("click", desfazerUltimaAcao);
+    document.getElementById("btn-import").addEventListener("click", ()=> document.getElementById("file-import").click());
+    document.getElementById("file-import").addEventListener("change", (e)=>{
+      if(e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    renderAll();
+    await loadAll();
+    ["pf","agencia","esposa"].forEach(key=>{
+      if(state.areas[key]) state.ultimoSnapshotPorArea[key] = JSON.stringify(state.areas[key]);
+    });
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
